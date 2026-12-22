@@ -14,7 +14,7 @@ portage (en JavaScript). Chacun commence par une longue explication : lancé san
 argument, il l'affiche.
 
 ```
-outils-director/
+Outils_Director/
 ├── README.md                 présentation
 ├── docs/MODE_EMPLOI.md       ce fichier
 ├── analyser_tout.py          étapes 1 et 2 en une seule commande
