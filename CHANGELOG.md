@@ -14,6 +14,9 @@
   format).
 - **Textes enrichis** de Director 5-6 : leur texte dans `membres.txt`, et leur image déjà
   dessinée, lissée, en couleurs, dans `images/`.
+- Fichiers de travail **`.dir`** non compressés, éprouvés sur « Orion » (Director 8.5) :
+  `lingo.txt` y montre le **texte d'origine** des scripts, commentaires compris.
+- Sons **non compressés** de Director 8.5 et + (morceaux sndH / sndS) → WAV.
 - `membres.txt` décrit aussi les **formes** (rectangle, ovale, ligne, couleurs, trait) et
   les **boutons**.
 

@@ -153,7 +153,12 @@ on exitFrame me
 end
 ```
 
-Les noms des variables et des paramètres sont ceux d'origine (ils restent dans le
+Si le film est un fichier de travail (`.dir`), Director y a gardé le texte même que
+l'auteur avait tapé, avec ses commentaires : c'est lui que `lingo.txt` montre alors
+(« texte d'origine, conservé dans le fichier »). Pour voir quand même la reconstitution :
+`lingo_decompiler.py dossier/x --decompiler`.
+
+Dans un `.dcr`, les noms des variables et des paramètres sont ceux d'origine (ils restent dans le
 fichier) ; les commentaires, eux, ont disparu à la compilation. Les structures `if` /
 `else`, `repeat while`, `repeat with`, `case`, `exit repeat` sont reconnues ; ce qui ne
 l'est pas est signalé par `-- ?` (sur nos films : rien).
@@ -431,9 +436,8 @@ est lu »). En résumé :
 - Les films essayés vont de Director 6 à 11.5 (22 films). Director 4 et 5 n'ont pas pu
   être essayés : la partition de Director 5 suit la même règle que celle de Director 6,
   mais les fiches des membres de Director 4 ont une autre disposition.
-- `dcr_extraire.py` est éprouvé sur les `.dcr` (fichiers « afterburned »). La lecture des
-  `.dir` / `.dxr` non compressés suit la documentation du format, mais aucun fichier de
-  ce type n'a servi à la tester.
+- `dcr_extraire.py` est éprouvé sur les `.dcr` (fichiers « afterburned ») et sur un `.dir`
+  non compressé de Director 8.5 (« Orion »). Les `.dxr` et `.cst` n'ont pas été essayés.
 - `images_extraire.py` : les images en 2 et 4 bits, les palettes propres au film et la
   palette « niveaux de gris » suivent le format connu, sans avoir été vues dans un vrai
   film. Les autres palettes intégrées (Windows, arc-en-ciel, pastels…) ne sont pas

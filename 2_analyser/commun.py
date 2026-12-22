@@ -140,6 +140,24 @@ def script_id(infos):
     return be('I', infos, 16)[0] if len(infos) >= 20 else 0
 
 
+def texte_source(infos):
+    """Le texte d'origine du script d'un membre (élément n° 0 des infos de la fiche CASt),
+    tel que l'auteur l'avait tapé, commentaires compris. Il n'est conservé que dans les
+    fichiers de travail (.dir, .cst) ; dans un .dcr ou un .dxr « protégé », il est vide.
+    Encodage : MacRoman (vérifié sur « Orion », fichier enregistré sous Windows)."""
+    try:
+        pos = be('I', infos, 0)[0]
+        n = be('H', infos, pos)[0]
+        if n < 1:
+            return ''
+        p0 = be('I', infos, pos + 2)[0]
+        p1 = be('I', infos, pos + 6)[0] if n > 1 else be('I', infos, pos + 2 + 4 * n)[0]
+        base = pos + 2 + 4 * n + 4
+        return infos[base + p0:base + p1].decode('mac_roman').replace('\r\n', '\n').replace('\r', '\n')
+    except struct.error:
+        return ''
+
+
 def scripts_des_membres(X):
     """{(n° du morceau LctX, n° d'entrée): (n° de distribution, n° de membre, nom)}.
     C'est le lien fiable entre un script compilé et le membre qui le porte. Le castID
@@ -154,7 +172,7 @@ def scripts_des_membres(X):
         for num, cast in d.membres():
             f = fiche(X, cast)
             if f and script_id(f[3]):
-                res[(ctx, script_id(f[3]))] = (d.num, num, f[1])
+                res[(ctx, script_id(f[3]))] = (d.num, num, f[1], texte_source(f[3]))
     return res
 
 

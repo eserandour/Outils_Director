@@ -3,7 +3,14 @@
 """
 lingo_decompiler.py — Reconstitue les scripts Lingo d'un film sous une forme lisible.
 
-    python3 -I lingo_decompiler.py dossier_extrait              > lingo_lisible.txt
+    python3 -I lingo_decompiler.py dossier_extrait                 > lingo.txt
+    python3 -I lingo_decompiler.py dossier_extrait --decompiler    > lingo.txt
+
+Dans un fichier de travail (.dir, .cst), Director garde aussi le texte que l'auteur avait
+tapé, commentaires compris : le programme l'affiche alors tel quel, à la place de la
+reconstitution. L'option --decompiler force la reconstitution (pour comparer, ou si le
+texte gardé ne correspond plus au code compilé). Dans un .dcr, ce texte est toujours
+absent : seule la reconstitution est possible.
 
 Là où lingo_desassembler.py montre les instructions de la machine :
 
@@ -558,6 +565,7 @@ def main():
     if len(sys.argv) < 2:
         print(__doc__); sys.exit(1)
     X = sys.argv[1]
+    forcer = '--decompiler' in sys.argv[2:]
     lctxs = sorted(glob.glob(os.path.join(X, '*_LctX.bin')) + glob.glob(os.path.join(X, '*_Lctx.bin')))
     if not lctxs:
         sys.exit('Aucun script (LctX) dans ' + X)
@@ -598,6 +606,12 @@ def main():
                 continue                                            # orphelin vide : rien à montrer
             print('-- ' + '=' * 74)
             print('-- script n°%d : %s' % (scripts[sid], titre))
+            source = qui[3] if qui and len(qui) > 3 else ''
+            if source.strip() and not forcer:
+                print('-- texte d\'origine, conservé dans le fichier (commentaires compris)')
+                print('-- ' + '=' * 74)
+                print(source.rstrip() + '\n')
+                continue
             print('-- ' + '=' * 74)
             if sc['proprietes']:
                 print('property ' + ', '.join(sc['proprietes']))

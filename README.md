@@ -81,18 +81,18 @@ Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul
 
 ## Ce qui est lu
 
-Les outils ont été éprouvés sur 22 films, de Director 6 à 11.5 : 1 340 membres, 860
-handlers Lingo reconstitués sans reste, 130 images et textes dessinés, 130 sons, aucune
-étape en échec. Pour faire le même bilan sur vos films : `tests/verifier_corpus.py`.
+Les outils ont été éprouvés sur 23 films, de Director 6 à 11.5, dont un fichier de travail
+`.dir` (« Orion » de Tibor Papp, 68 Mo) : 992 handlers Lingo, aucun laissé sans
+reconstitution, 213 images et textes dessinés, 159 sons, aucune étape en échec. Pour faire le même bilan sur vos films : `tests/verifier_corpus.py`.
 
 | | éprouvé sur de vrais films | lu d'après le format, jamais vu dans un film |
 |---|---|---|
-| **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 | `.dir` / `.dxr` non compressés |
+| **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 ; `.dir` non compressé (Director 8.5) | `.dxr`, `.cst` |
 | **Partition** | Director 6 à 11.5, boucles (film loops) | Director 5 |
-| **Scripts Lingo** | Director 6 à 11.5 | — |
+| **Scripts Lingo** | Director 6 à 11.5 ; dans un `.dir`, le texte d'origine avec ses commentaires | — |
 | **Textes** | champs, textes (XMED : tailles, couleurs, espacement, alignement ; la police quand le style la nomme), textes enrichis de Director 6 et leur image | gras, italique |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
-| **Sons** | MP3 (Shockwave Audio) | sons Mac non compressés (→ WAV) |
+| **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions | — |
 
 Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac

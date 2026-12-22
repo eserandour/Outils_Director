@@ -9,7 +9,7 @@ Produit dossier_sons/son6.mp3, ... (nom du membre, sinon d1_m012.mp3) et affiche
 chaque son, sa durée approximative et s'il doit tourner en boucle.
 
 ----------------------------------------------------------------------------------
-LES TROIS CAS RENCONTRÉS
+LES QUATRE CAS RENCONTRÉS
 ----------------------------------------------------------------------------------
 1. Morceau « ediM » : le son compressé par Shockwave, en général un MP3 brut.
    On l'enregistre tel quel. (Le morceau « snd » qui l'accompagne n'est qu'un en-tête.)
@@ -20,7 +20,13 @@ LES TROIS CAS RENCONTRÉS
       puis les échantillons.
    Parfois ces échantillons sont en fait un MP3 (on cherche alors l'octet de synchro
    0xFF 0xFB / 0xFF 0xF3) ; sinon on écrit un WAV.
-3. Fichiers .SWA à côté du .dcr (« Shockwave Audio », son en flux) : ce ne sont pas des
+3. Morceaux « sndH » + « sndS » (Director 8.5 et suivants, son non compressé) :
+      sndH est l'en-tête : fréquence (entier sur 4 octets, octet 44), bits par
+      échantillon (octet 68), nombre de voies (octet 76) ; sndS contient les
+      échantillons, en 16 bits gros-boutistes (il faut inverser les octets pour un WAV).
+   Vérifié sur « Orion » (fichier .dir Windows, 29 sons en 44,1 kHz stéréo) : mêmes sons
+   que ceux du portage, qui avait été validé à l'oreille contre l'original.
+4. Fichiers .SWA à côté du .dcr (« Shockwave Audio », son en flux) : ce ne sont pas des
    membres internes ; un .swa est un MP3 précédé d'un en-tête : on retrouve le début du
    MP3 de la même façon (voir la fonction debut_mp3 ; utilisable seule :
    python3 -I sons_extraire.py --swa fichier.swa sortie.mp3).
@@ -111,7 +117,7 @@ def main():
         nd = dist.num
         for m, cast in dist.membres():
             mo = proprio.get(cast, {})
-            if not ('ediM' in mo or 'snd ' in mo):
+            if not ('ediM' in mo or 'snd ' in mo or 'sndS' in mo):
                 continue
             t, nom, spec, infos = fiche(X, cast)
             if t != 6:
@@ -119,7 +125,21 @@ def main():
             boucle = ''
             if len(infos) >= 16:
                 boucle = 'une fois' if be('I', infos, 12)[0] & 0x10 else 'EN BOUCLE'
-            base = os.path.join(S, nom if nom else 'd%d_m%03d' % (nd, m))
+            propre = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in nom)
+            base = os.path.join(S, propre if propre else 'd%d_m%03d' % (nd, m))
+            if 'sndH' in mo and 'sndS' in mo:
+                h = lire(X, mo['sndH'], 'sndH')
+                s = lire(X, mo['sndS'], 'sndS')
+                if h and s and len(h) >= 80:
+                    freq, bits, voies = be('I', h, 44)[0], be('I', h, 68)[0], be('I', h, 76)[0]
+                    if bits == 16 and voies in (1, 2) and freq:
+                        pcm = bytearray(s[:len(s) // 2 * 2])
+                        pcm[0::2], pcm[1::2] = s[1:len(pcm):2], s[0:len(pcm):2]   # gros -> petit-boutiste
+                        w = wave.open(base + '.wav', 'wb')
+                        w.setnchannels(voies); w.setsampwidth(2); w.setframerate(freq)
+                        w.writeframes(bytes(pcm)); w.close()
+                        print('d%d m%03d %-16s WAV %6.2f s  %s' % (nd, m, nom, len(pcm) / (2 * voies * freq), boucle))
+                        continue
             d = lire(X, mo['ediM'], 'ediM') if 'ediM' in mo else lire(X, mo['snd '], 'snd')
             if d is None:
                 print('d%d m%03d %-16s données absentes du fichier (son externe ou en flux ?)' % (nd, m, nom))
