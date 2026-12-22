@@ -1,0 +1,15 @@
+# Le « disque C: » de Wine (contient Shockwave, logiciel d'Adobe : ne pas publier)
+3_lecteur_shockwave/pfx/
+# Fichiers produits
+3_lecteur_shockwave/hote.exe
+3_lecteur_shockwave/run.log
+__pycache__/
+*.pyc
+# Analyses et films : ne pas publier les œuvres des autres sans leur accord
+analyse_*/
+*.dcr
+*.dxr
+*.dir
+*.cct
+*.swa
+*.exe

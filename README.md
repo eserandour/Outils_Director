@@ -1,2 +1,101 @@
-# Outils_Director
-Outils pour comprendre, mesurer et porter vers le Web des œuvres Macromedia Director / Shockwave (.dcr).
+# outils-director
+
+**Outils pour comprendre, mesurer et porter vers le Web des œuvres Macromedia Director / Shockwave (`.dcr`).**
+
+Le lecteur Shockwave a été abandonné par Adobe en 2019, et aucun navigateur actuel ne sait plus l'utiliser. Des œuvres de poésie numérique et d'art en ligne des années 1995 à 2010 sont ainsi devenues illisibles. Ces outils ont servi à les **reprogrammer en JavaScript**, le plus fidèlement possible, pour le site [reboot](https://www.entropie.org/reboot/). Les premières œuvres portées sont de Philippe Castellin (DOC(K)S / Akenaton), d'Alexandre Gherban et de Tibor Papp.
+
+La méthode tient en cinq étapes :
+
+1. **Ouvrir** le `.dcr` et en extraire les ressources : textes, images, sons, scripts, partition.
+2. **Comprendre** le film : la distribution, les scripts Lingo désassemblés et la partition image par image.
+3. **Regarder tourner l'original** dans le vrai lecteur Shockwave, sous Wine, en le pilotant et en prenant des captures.
+4. **Réécrire** l'œuvre en JavaScript, en partant du modèle fourni.
+5. **Comparer** le portage à l'original, capture contre capture, et corriger jusqu'à ce qu'ils coïncident.
+
+> Ces outils ne **jouent** pas un `.dcr` : ils aident à le reprogrammer.
+> Pour essayer de lire un film directement dans un navigateur, voir [DirPlayer](https://github.com/igorlira/dirplayer-rs).
+
+---
+
+## Démarrage rapide
+
+```bash
+pip install -r requirements.txt
+
+# Étapes 1 et 2 : tout analyser en une commande
+python3 -I analyser_tout.py  film.dcr  analyse_film
+```
+
+On obtient dans `analyse_film/` :
+
+| fichier         | contenu                                                     |
+|-----------------|-------------------------------------------------------------|
+| `infos.txt`     | taille de la scène, couleur de fond, tempo, version         |
+| `membres.txt`   | inventaire de la distribution, avec les textes              |
+| `lingo.txt`     | les scripts Lingo, instruction par instruction              |
+| `partition.txt` | ce qui change à chaque image (sprites, transitions, scripts)|
+| `images/`       | les images en PNG                                           |
+| `sons/`         | les sons en MP3 / WAV                                       |
+| `x/`            | les ressources brutes                                       |
+
+Exemple de `infos.txt` :
+
+```
+scène      : 800 x 600
+fond       : palette n° 255 -> rgb(0, 0, 0)
+tempo      : 19 images par seconde
+version    : 0x782 -> Director 11.5
+```
+
+Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la façon de lire chaque fichier, se trouve dans **[docs/MODE_EMPLOI.md](docs/MODE_EMPLOI.md)**.
+
+---
+
+## Contenu
+
+| dossier | rôle |
+|---|---|
+| [`1_extraire/`](1_extraire) | `dcr_extraire.py` : sort les ressources d'un `.dcr` / `.cct` (format « afterburned » compressé) ou d'un `.dir` / `.dxr` |
+| [`2_analyser/`](2_analyser) | `film_infos.py`, `membres.py`, `lingo_desassembler.py`, `partition.py`, `images_extraire.py`, `sons_extraire.py`, `xmed_voir.py` (styles des textes) |
+| [`3_lecteur_shockwave/`](3_lecteur_shockwave) | `hote.c` : un mini-navigateur NPAPI qui fait tourner le plugin Shockwave sous Wine ; `pilote.py` : captures et souris à des instants précis ; scripts d'installation |
+| [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
+| [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |
+| [`6_modele_portage/`](6_modele_portage) | squelette commenté d'un portage : pages HTML et `oeuvre.js` (texte espacé, fondus en pixels, deux pistes son, événements à la manière de Director) |
+
+Chaque programme commence par une longue explication du format qu'il lit. Lancé sans argument, il l'affiche.
+
+---
+
+## Prérequis
+
+- **Analyse et mesure** : Python 3, `numpy`, `pillow`, et les polices Liberation (`fonts-liberation`). Ces outils fonctionnent sous Linux, macOS et Windows.
+- **Lecteur d'origine** (dossier 3) : Linux avec Wine (32 bits), Xvfb, xdotool, ImageMagick et mingw. Le script `3_lecteur_shockwave/installer.sh` installe tout.
+  - **L'installeur Shockwave (Adobe, version 11.5 ou 12 « Full ») n'est pas fourni** : c'est un logiciel propriétaire, à vous procurer.
+- **Vérification** (dossier 5) : `playwright`, et Chromium ou Chrome.
+
+Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul dans un dossier vide, et lancez Python avec `-I`, comme dans les exemples.
+
+---
+
+## Limites
+
+Ces outils ont été construits sur des films de Director 7 à 11.5, et éprouvés sur eux.
+
+- `partition.py` ne lit pas les partitions de Director 6 et antérieurs.
+- `images_extraire.py` gère les images en 1, 8 et 32 bits, avec la palette système. Le 16 bits et les palettes propres au film ne sont pas gérés.
+- Deux parties suivent la documentation du format mais n'ont pas été testées sur des fichiers réels : la lecture des `.dir` non compressés, et la conversion en WAV des sons Mac non compressés.
+- Les styles des textes (XMED) sont décodés par observation, pas d'après une documentation.
+
+Les contributions et les corrections sont bienvenues.
+
+---
+
+## Crédits
+
+La structure des fichiers Director a été établie grâce aux travaux publiés de [ProjectorRays](https://github.com/ProjectorRays/ProjectorRays) et du moteur Director de [ScummVM](https://www.scummvm.org). Le reste a été établi par comparaison avec le lecteur Shockwave 11.5 sous Wine : styles des textes, rythmes réels, rendu des polices.
+
+Les œuvres elles-mêmes restent la propriété de leurs auteurs et ayants droit. Ce dépôt n'en contient aucune.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Entropie

@@ -1,0 +1,21 @@
+REGEDIT4
+
+; polices.reg — polices de remplacement pour Wine (à charger avec : wine regedit polices.reg)
+; Les films demandent des polices Mac ou Windows absentes de Linux. On les remplace par des
+; polices libres AUX MÊMES DIMENSIONS (Liberation = mêmes largeurs de lettres qu'Arial,
+; Times New Roman et Courier New) : les mises en page restent donc justes.
+; Attention : Geneva (police Mac) est ici remplacée par Liberation Sans. Sur un vrai PC,
+; Director utilisait son propre fichier de correspondance (fontmap.txt) ; le rendu des
+; textes en Geneva est donc à vérifier œuvre par œuvre.
+
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"Courier"="Liberation Mono"
+"Courier New"="Liberation Mono"
+"Arial"="Liberation Sans"
+"Helvetica"="Liberation Sans"
+"Geneva"="Liberation Sans"
+"Times"="Liberation Serif"
+"Times New Roman"="Liberation Serif"
+"Chicago"="DejaVu Sans"
+"New York"="Liberation Serif"
+"Tahoma"="DejaVu Sans"

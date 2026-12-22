@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+<!-- MODÈLE de page de portage (gabarit du site reboot). Remplacer : TITRE, AUTEUR, DATE, 800 / 600,
+     contenu-800 (= largeur de la scène), data-plein-ecran (rapport largeur/hauteur : 4x3, 16x9,
+     ou les dimensions exactes, ex. 600x600), le lien Source et la note. -->
+<!-- « TITRE » : animation Shockwave fichier.dcr (AUTEUR, DATE) -->
+<!-- Résolution d'origine : 800 x 600, fond noir, N images/s -->
+<!-- Portage JavaScript reconstitué depuis le fichier .dcr (partition, scripts Lingo et comportements décodés) -->
+<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+<head>
+<title>Philippe Castellin</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<link rel="stylesheet" href="../../../css/style.css" />
+<link rel="stylesheet" href="../../../lib/plein-ecran/plein-ecran.css?v=7" />
+<style>
+.oeuvre { position: relative; }
+canvas {
+  display: block;
+  width: 100%;
+  height: auto; /* 800 x 600, soit 4/3 */
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000000;
+}
+</style>
+</head>
+<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+<body>
+<div id="titre"><img src="../../../images/blanc-560x93.png" width="560" height="93" alt="Blanc" /></div>
+<div id="navigation">
+  <a href="../../../index.htm"><img src="../../../images/quitter.png" width="18" height="18" alt="quitter" /></a>
+</div>
+<hr style="width:90%; margin:auto; margin-bottom:30px;">
+<div class="contenu-800">
+  <div id="oeuvre-scene" class="oeuvre" data-plein-ecran="4x3" data-echelle="libre">
+    <canvas id="oeuvre" width="800" height="600"></canvas>
+  </div>
+  Auteur : Philippe Castellin<br>
+  Titre : TITRE<br>
+  Date : DATE<br>
+  Source : <a href="https://www.akenaton-docks.fr/DOCKS-datas_f/collect_f/auteurs_f/C_f/CASTELLIN_f/castellin.html" target="_blank"> DOC(K)S</a><br>
+  Publication sur le Web en 2026 par Entropie<br>
+  <br>
+  Contrairement à «&nbsp;Carte du tendre&nbsp;», pour laquelle Philippe Castellin m'avait explicitement donné son accord en vue d'une publication dans reboot, je ne dispose pas d'un accord formel concernant la publication de «&nbsp;TITRE&nbsp;». Je suis toutefois convaincu que Philippe aurait accueilli favorablement cette initiative, car cette œuvre n'était plus lisible en ligne depuis plusieurs années, d'où sa reprogrammation en JavaScript. Si cette publication devait soulever la moindre objection de la part de ses ayants droit, je les remercie de bien vouloir me contacter.
+</div>
+<footer>
+  <div id="footer" >
+    <p style="float:left;">&nbsp;</p>
+    <p style="text-align:right;">&nbsp;</p>
+  </div>
+</footer>
+
+<!-- Javascript -->
+<script src="../../../lib/plein-ecran/plein-ecran.js?v=7"></script>
+<script src="oeuvre.js" charset="utf-8"></script>
+<script>
+  OEUVRE.start(document.getElementById("oeuvre"));
+</script>
+</body>
+<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+</html>

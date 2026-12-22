@@ -1,0 +1,5 @@
+# Analyse et mesure
+numpy
+pillow
+# Vérification du portage dans un navigateur (facultatif)
+playwright
