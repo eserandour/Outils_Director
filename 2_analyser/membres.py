@@ -11,11 +11,12 @@ Exemple de ligne produite :
          texte : "si l'art "
 
 C'est le premier tableau à regarder : il dit de quoi le film est fait.
-Les numéros sont ceux de CASx (voir l'avertissement dans commun.py).
+Les numéros sont ceux de Director : la numérotation de chaque distribution commence à
+la valeur « minMember » lue dans le fichier (MCsL), pas toujours à 1.
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from commun import distributions, table_keyx, fiche, lire, texte_xmed, polices_xmed, texte_stxt, TYPES, be
+from commun import distributions, table_keyx, fiche, lire, analyser_xmed, texte_stxt, TYPES, be
 
 
 def main():
@@ -23,13 +24,12 @@ def main():
         print(__doc__); sys.exit(1)
     X = sys.argv[1]
     proprio = table_keyx(X)
-    for n_dist, (fcasx, cases) in enumerate(distributions(X), 1):
+    for d in distributions(X):
         print('=' * 78)
-        print('Distribution %d (%s) : %d cases' % (n_dist, os.path.basename(fcasx), len(cases)))
+        print('Distribution %d « %s »%s : membres %d à %d' % (d.num, d.nom, ' (fichier externe %s)' % d.chemin if d.chemin else '',
+                                                           d.min, d.min + len(d.cases) - 1))
         print('=' * 78)
-        for m, cast in enumerate(cases, 1):
-            if not cast:
-                continue                       # case vide
+        for m, cast in d.membres():
             f = fiche(X, cast)
             if f is None:
                 continue
@@ -39,22 +39,30 @@ def main():
                                                 ', '.join(sorted(k.strip() for k in morceaux)))
             details = []
             if 'XMED' in morceaux:
-                x = lire(X, morceaux['XMED'], 'XMED')
-                ligne += '  polices %s' % polices_xmed(x)
-                tx = texte_xmed(x)
-                if tx is not None:
-                    details.append('texte : ' + repr(tx))
+                x = analyser_xmed(lire(X, morceaux['XMED'], 'XMED'))
+                ligne += '  polices %s' % x['polices']
+                details.append('texte : ' + repr(x['texte']))
+                if x['runs']:
+                    # style et alignement du premier caractère visible
+                    p0 = len(x['texte']) - len(x['texte'].lstrip())
+                    ns = [n for pos, n in x['runs'] if pos <= p0][-1:] or [x['runs'][0][1]]
+                    st = x['styles'][ns[0]] if ns[0] < len(x['styles']) else None
+                    npar = [n for pos, n in x['par_runs'] if pos <= p0][-1:] or [0]
+                    al = x['paras'][npar[0]] if npar[0] < len(x['paras']) else 'gauche'
+                    if st:
+                        pol = x['polices'][st['police'] - 1] if 0 < st['police'] <= len(x['polices']) else '?'
+                        details.append('début du texte : %s %d pt, couleur %s, espacement %g, alignement : %s (détail : xmed_voir.py)'
+                                       % (pol, st['taille'], st['couleur'], st['espacement'], al))
             if 'STXT' in morceaux:
                 details.append('texte : ' + repr(texte_stxt(lire(X, morceaux['STXT'], 'STXT'))))
             if t == 1 and len(spec) >= 10:
-                # image : le spec donne le rectangle (haut, gauche, bas, droite)
                 haut, gauche, bas, droite = be('hhhh', spec, 2)
                 details.append('image %d × %d' % (droite - gauche, bas - haut))
             if t == 11:
-                details.append('script (voir lingo_desassembler.py)')
+                details.append('script (voir lingo_decompiler.py)')
             print(ligne)
-            for d in details:
-                print('        ' + d)
+            for dd in details:
+                print('        ' + dd)
 
 
 if __name__ == '__main__':

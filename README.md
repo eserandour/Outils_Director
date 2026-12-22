@@ -7,7 +7,7 @@ Le lecteur Shockwave a été abandonné par Adobe en 2019, et aucun navigateur a
 La méthode tient en cinq étapes :
 
 1. **Ouvrir** le `.dcr` et en extraire les ressources : textes, images, sons, scripts, partition.
-2. **Comprendre** le film : la distribution, les scripts Lingo désassemblés et la partition image par image.
+2. **Comprendre** le film : la distribution, les scripts Lingo reconstitués sous une forme lisible et la partition image par image.
 3. **Regarder tourner l'original** dans le vrai lecteur Shockwave, sous Wine, en le pilotant et en prenant des captures.
 4. **Réécrire** l'œuvre en JavaScript, en partant du modèle fourni.
 5. **Comparer** le portage à l'original, capture contre capture, et corriger jusqu'à ce qu'ils coïncident.
@@ -32,7 +32,8 @@ On obtient dans `analyse_film/` :
 |-----------------|-------------------------------------------------------------|
 | `infos.txt`     | taille de la scène, couleur de fond, tempo, version         |
 | `membres.txt`   | inventaire de la distribution, avec les textes              |
-| `lingo.txt`     | les scripts Lingo, instruction par instruction              |
+| `lingo.txt`     | les scripts Lingo reconstitués, lisibles (if, repeat, case…) |
+| `lingo_brut.txt`| les mêmes, instruction par instruction                      |
 | `partition.txt` | ce qui change à chaque image (sprites, transitions, scripts)|
 | `images/`       | les images en PNG                                           |
 | `sons/`         | les sons en MP3 / WAV                                       |
@@ -56,7 +57,7 @@ Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la f
 | dossier | rôle |
 |---|---|
 | [`1_extraire/`](1_extraire) | `dcr_extraire.py` : sort les ressources d'un `.dcr` / `.cct` (format « afterburned » compressé) ou d'un `.dir` / `.dxr` |
-| [`2_analyser/`](2_analyser) | `film_infos.py`, `membres.py`, `lingo_desassembler.py`, `partition.py`, `images_extraire.py`, `sons_extraire.py`, `xmed_voir.py` (styles des textes) |
+| [`2_analyser/`](2_analyser) | `film_infos.py`, `membres.py`, `lingo_decompiler.py`, `lingo_desassembler.py`, `partition.py`, `images_extraire.py`, `sons_extraire.py`, `xmed_voir.py` (styles des textes) |
 | [`3_lecteur_shockwave/`](3_lecteur_shockwave) | `hote.c` : un mini-navigateur NPAPI qui fait tourner le plugin Shockwave sous Wine ; `pilote.py` : captures et souris à des instants précis ; scripts d'installation |
 | [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
 | [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |

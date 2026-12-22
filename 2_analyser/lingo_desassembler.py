@@ -26,6 +26,10 @@ polonaise inverse). Exemple : « if the timer < 200 then go the frame » devient
     pushArgListNoRet 1
     extCall go          <- appelle la commande go avec 1 argument
 
+Pour savoir quel membre porte un script, on lit dans la fiche de chaque membre le n° de
+son entrée dans le contexte (« scriptId ») : c'est le lien fiable. Un film peut garder des
+scripts « orphelins » (membre supprimé) : ils sont signalés comme tels.
+
 Trois sortes de morceaux sont utiles :
     Lnam    la liste de tous les NOMS (handlers, variables, commandes) : les instructions
             n'y font référence que par leur numéro dans cette liste ;
@@ -42,6 +46,8 @@ seul en essayant les combinaisons et en gardant celle qui ne produit aucune inco
 Format établi par ProjectorRays (https://github.com/ProjectorRays/ProjectorRays).
 """
 import sys, struct, glob, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from commun import scripts_des_membres
 
 
 def be(fmt, d, o):
@@ -138,9 +144,6 @@ def desassembler(d, noms, taille_fiche, mult, sortie):
             else:
                 lits.append('(type %d)' % t)
 
-    if cast_id > 0:
-        # castID = 65536 × n° de distribution + n° du membre qui porte ce script
-        sortie.append('  (membre %d de la distribution %d)' % (cast_id & 0xffff, cast_id >> 16))
     if nb_prop:
         sortie.append('  property ' + ', '.join(nom(be('H', d, pos_prop + 2 * i)[0]) for i in range(nb_prop)))
     if nb_glob:
@@ -213,7 +216,12 @@ def main():
     lctxs = sorted(glob.glob(os.path.join(X, '*_LctX.bin')) + glob.glob(os.path.join(X, '*_Lctx.bin')))
     if not lctxs:
         sys.exit('Aucun script (LctX) dans ' + X)
+    try:
+        proprietaires = scripts_des_membres(X)     # (LctX, n° d'entrée) -> (distribution, membre, nom)
+    except Exception:
+        proprietaires = {}
     for f in lctxs:
+        n_ctx = int(os.path.basename(f)[:4])
         scripts, n_lnam = lire_contexte(open(f, 'rb').read())
         g = glob.glob(os.path.join(X, '%04d_Lnam.bin' % n_lnam)) or glob.glob(os.path.join(X, '*_Lnam.bin'))
         noms = lire_noms(open(g[0], 'rb').read())
@@ -240,7 +248,14 @@ def main():
                 desassembler(lscrs[sid], noms, taille, mult, lignes)
             except Exception as e:
                 lignes.append('  !! erreur de lecture : %s' % e)
-            print('\n=== script n°%d (ressource %d)' % (scripts[sid], sid))
+            qui = proprietaires.get((n_ctx, scripts[sid]))
+            if qui:
+                titre = 'membre %d de la distribution %d%s' % (qui[1], qui[0], ' « %s »' % qui[2] if qui[2] else '')
+            else:
+                cid = struct.unpack_from('>i', lscrs[sid], 44)[0]
+                titre = ('aucun membre ne le porte (script orphelin, sans doute un reste d\'une version '
+                         'antérieure du film ; son castID indique le membre %d de la distribution %d)' % (cid & 0xffff, cid >> 16))
+            print('\n=== script n°%d (ressource %d) : %s' % (scripts[sid], sid, titre))
             print('\n'.join(lignes))
 
 

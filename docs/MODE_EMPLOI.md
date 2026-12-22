@@ -24,6 +24,7 @@ Outils_Director/
 │   ├── commun.py             fonctions partagées (distribution, KEYx, textes, palette)
 │   ├── film_infos.py         taille de la scène, couleur de fond, tempo, version
 │   ├── membres.py            inventaire de la distribution, avec les textes
+│   ├── lingo_decompiler.py   les scripts Lingo, reconstitués et lisibles
 │   ├── lingo_desassembler.py les scripts Lingo, instruction par instruction
 │   ├── partition.py          la partition, image par image
 │   ├── images_extraire.py    images -> PNG
@@ -43,7 +44,7 @@ Outils_Director/
 ├── 5_verifier_portage/
 │   └── capturer_page.py      mêmes actions et captures, mais sur le portage dans Chrome
 └── 6_modele_portage/
-    ├── index.htm             page sur le gabarit du site reboot (contenu-<largeur>, plein écran)
+    ├── index.htm             page de présentation (scène, plein écran, crédits, droits)
     ├── autonome.html         page autonome
     └── oeuvre.js             squelette commenté : texte espacé, fondus, deux pistes son,
                               événements traités entre deux images
@@ -85,7 +86,8 @@ Cette commande crée `analyse_film/` :
 | `x/`             | les morceaux bruts : `0591_XMED.bin`, `0003_KEYx.bin`…        |
 | `infos.txt`      | scène 800 x 600, fond, tempo, version de Director              |
 | `membres.txt`    | chaque membre : type, nom, morceaux, texte                     |
-| `lingo.txt`      | les scripts                                                    |
+| `lingo.txt`      | les scripts Lingo, reconstitués (lisibles)                     |
+| `lingo_brut.txt` | les mêmes, instruction par instruction (désassemblés)          |
 | `partition.txt`  | ce qui change à chaque image (+ `frames.json`)                 |
 | `images/`        | les images en PNG                                              |
 | `sons/`          | les sons                                                       |
@@ -102,37 +104,69 @@ tempo      : 19 images par seconde
 version    : 0x782 -> Director 11.5
 ```
 
-La taille de la scène est celle du canevas du portage. C'est aussi elle qui donne la
-classe `contenu-800` de la page.
+La taille de la scène est celle du canevas du portage.
 
 **Méfiance avec le tempo** : ce n'est qu'un maximum. Voir l'étape 3.
 
 ### Lire `membres.txt`
 
 ```
+Distribution 1 « Interne » : membres 1 à 89
   38  Xtra (texte, Flash...) « SILART »  [Thum, XMED]  polices ['Geneva', 'Arial']
         texte : "si l'art "
+        début du texte : Geneva 24 pt, couleur (187, 187, 187), espacement -1, alignement : centre
   74  script                 « lanceson »  []
 ```
 
-Le **numéro** est celui de la case dans la distribution.
-
-> ⚠ **Piège n° 1, la numérotation des membres.** Dans certains films, la partition
-> compte les membres avec un décalage de 1 ou 2 (pour « Un Pequeño Versilio », il
-> fallait prendre la case n-2). Vérifiez toujours sur un membre facile à reconnaître,
-> comme un texte, en comparant `membres.txt` et `partition.txt`.
->
-> L'ordre des distributions suit les numéros de fichiers, pas forcément celui de
-> Director. La distribution « interne » est celle qui contient les scripts.
+Les **numéros** sont ceux de Director, ceux qu'utilisent la partition et les scripts.
+Une distribution ne commence pas toujours au membre 1 : le premier numéro (« minMember »)
+est lu dans la liste des distributions du film (morceau MCsL). Dans « Un Pequeño
+Versilio », par exemple, la distribution commence au membre 2. Les distributions sont
+dans l'ordre de Director (1 = la distribution interne en général).
 
 ### Lire `lingo.txt`
 
-```
-=== script n°3 (ressource 570)
-  (membre 3 de la distribution 1)
+`lingo_decompiler.py` reconstitue les scripts sous une forme proche de celle qu'avait
+écrite l'auteur :
 
-  on exitFrame me
-    -- variables locales : t, i, z, son2
+```
+-- script n°3 : membre 3 de la distribution 1
+on exitFrame me
+  set the foreColor of sprite 5 to random(253)
+  startTimer()
+  t = random(150)
+  repeat while the timer < t
+    if soundBusy(1) = 1 and soundBusy(2) = 0 then
+      puppetSound(2, son2)
+      updateStage()
+    end if
+  end repeat
+  go(the frame)
+end
+```
+
+Les noms des variables et des paramètres sont ceux d'origine (ils restent dans le
+fichier) ; les commentaires, eux, ont disparu à la compilation. Les structures `if` /
+`else`, `repeat while`, `repeat with`, `case`, `exit repeat` sont reconnues ; ce qui ne
+l'est pas est signalé par `-- ?` (sur nos films : rien).
+
+Un script qu'aucun membre ne porte est signalé comme **orphelin** : c'est un reste d'une
+version antérieure du film, que Director a gardé dans le fichier mais qui ne sert plus.
+
+Repères utiles :
+
+- `go(the frame)` : rester sur l'image (une attente) ; `go(the frame + 1)` : passer à la
+  suivante ; `go("TELE")` : aller au repère TELE.
+- `the timer` se compte en **ticks** : 60 par seconde (`the timer < 150` = 2,5 s).
+- `puppetSound(2, "son8")` joue un son sur la piste 2 ; `soundBusy(1)` : la piste 1
+  joue encore.
+- `gotoNetPage(...)` ouvre une page web ; `play(...)` ou `gotoNetMovie(...)` passe à un
+  autre film.
+
+**En cas de doute**, `lingo_brut.txt` (produit par `lingo_desassembler.py`) montre les
+mêmes scripts instruction par instruction :
+
+```
        0  pushInt16         5
        3  pushInt16         253
        6  pushArgList       1
@@ -141,31 +175,11 @@ Le **numéro** est celui de la case dans la distribution.
       13  set               6 (sprite.foreColor)
 ```
 
-**Comment lire le bytecode.** Lingo compilé est une machine à pile. On lit de haut en
-bas en empilant les valeurs. Une commande (`extCall`) consomme ses arguments ; une
-affectation (`set`) consomme la valeur et le numéro.
-
-Dans l'exemple : `5`, puis `random(253)`, puis `7`, puis `set 6`. Le numéro de
-propriété 7, dans la famille 6 (sprite), est foreColor. La ligne se lit donc :
-
-```
-set the foreColor of sprite 5 to random(253)
-```
-
-Les annotations entre parenthèses viennent d'une petite table de propriétés connues,
-dans `lingo_desassembler.py`. Complétez-la quand vous en découvrez une nouvelle.
-
-Repères utiles :
-
-- `jmpIfZ … -> 61` : « si faux, aller à 61 ». `endRepeat … -> 31` : retour au début d'une
-  boucle `repeat`.
-- `theBuiltin frame` + `extCall go` = `go the frame` (rester sur l'image : une
-  attente).
-- `get 7 (film.timer)` = `the timer`. Les durées Lingo sont en **ticks** : 60 par seconde.
-- `puppetSound 2, "son8"` : joue un son sur la piste 2. `soundBusy(1)` : la piste 1
-  joue encore.
-- `gotoNetPage` : ouvre une page web. `play movie` / `gotoNetMovie` : passe à un autre
-  film.
+Lingo compilé est une machine à pile : on lit de haut en bas en empilant les valeurs ;
+une commande (`extCall`) consomme ses arguments ; `set 6` consomme le n° de propriété (7,
+foreColor dans la famille 6, les sprites), la valeur et le n° du sprite. Les tables de
+propriétés connues sont en tête de `lingo_desassembler.py` et de `lingo_decompiler.py` :
+complétez-les quand vous en découvrez une nouvelle.
 
 ### Lire `partition.txt`
 
@@ -200,17 +214,28 @@ rencontrés :
 python3 -I 2_analyser/xmed_voir.py analyse_film/x/0694_XMED.bin
 ```
 
-Le programme affiche les sections du texte : le texte, les polices et les styles.
-Exemple de style : `2 0 A 2 1 0 BB00 0 FFFF 0 A0000 0 3 0 10000` se lit ainsi :
+```
+boîte      : 313 × 11      fond du membre : (0, 0, 0)
+polices    : 1 Geneva, 2 Arial, 3 Times New Roman
+styles     :  n°  taille  police            couleur          espacement
+               7     10   3 Times New Roman (187, 187, 187)       1
+texte      : [7]ph.castellin/Akenaton prod.
+paragraphe : centre
+```
 
-- `2` : italique ;
-- `A` : 10 points ;
-- `BB00` : gris BB ;
-- `3` : police n° 3 (Times New Roman) ;
-- `10000` : espacement des lettres de 1 pixel.
+`[7]` marque l'endroit où commence le style n° 7. Le programme donne la taille de la
+boîte, la **couleur de fond du membre**, et pour chaque style la taille (en points), la
+police, la couleur et l'espacement des lettres ; puis l'alignement des paragraphes.
+Avec `--brut`, il montre aussi les sections telles quelles.
 
-Ce format n'est pas documenté. Ces correspondances ont été établies par comparaison
-avec le vrai lecteur : elles sont détaillées en tête du programme.
+La couleur de fond compte : avec l'encre « copie », Director « colorise » le texte avec
+les couleurs du sprite. Le noir devient la couleur de premier plan du sprite, le blanc
+sa couleur de fond, et une autre couleur est combinée (OU binaire) avec la couleur de
+premier plan. C'est ce qui explique qu'un texte noté gris sur fond noir s'affiche dans
+un bandeau coloré quand le script change la couleur du sprite.
+
+Ce format n'est pas documenté : ces correspondances ont été établies par comparaison
+avec le vrai lecteur. Le gras et l'italique n'ont pas encore été trouvés.
 
 ---
 
@@ -312,16 +337,19 @@ la partie « L'ŒUVRE ». Le squelette contient déjà :
 - des **événements traités entre deux images**, comme dans Director : un clic pendant
   une transition ou une boucle d'attente n'agit qu'après.
 
-Règles des pages, sur le gabarit du site reboot :
+La page `index.htm` est volontairement neutre (aucune feuille de style extérieure) :
+adaptez-la à votre site. Quelques règles utiles :
 
-- la classe `contenu-<largeur de la scène>` : `contenu-640`, `contenu-800`… ;
-- `data-plein-ecran` : `4x3`, `16x9`, ou les dimensions exactes (`600x600`) ;
-- les crédits (Auteur, Titre, Date, Source DOC(K)S, « Publication sur le Web en 2026 par
-  Entropie »), puis la note sur les droits ;
-- titres et dates : ceux de DOC(K)S. Signalez quand l'œuvre affiche autre chose ;
-- œuvre sonore : soit un bouton « Démarrer + Activer le son », soit un premier clic
-  qui fait partie de l'œuvre (comme le menu de « Si l'art... ») ;
-- majuscules accentuées (É, À…) : la lettre doit garder la hauteur de la même lettre
+- la scène garde la **taille d'origine** (le canevas fait 800 × 600 si le film fait
+  800 × 600) ; c'est la page qui l'agrandit ou la réduit, en gardant le rapport ;
+- les **crédits** : auteur, titre, date, lien vers la publication d'origine, et qui a
+  reprogrammé l'œuvre ; puis une note sur les **droits** (accord des ayants droit, ou
+  démarche suivie et moyen de vous contacter) ;
+- **titres et dates** : ceux de la publication d'origine ; signalez quand l'œuvre affiche
+  autre chose ;
+- **œuvre sonore** : soit un bouton « Démarrer + activer le son » (déjà prévu dans le
+  modèle, en commentaire), soit un premier clic qui fait partie de l'œuvre (un menu) ;
+- **majuscules accentuées** (É, À…) : la lettre doit garder la hauteur de la même lettre
   sans accent.
 
 ---
@@ -359,7 +387,8 @@ les deux courbes.
   palettes propres au film ne sont pas gérés : les couleurs seraient fausses.
 - `sons_extraire.py` lit les MP3 de Shockwave. La conversion des sons Mac non compressés
   en WAV suit le format publié, mais aucune de nos œuvres n'en contenait.
-- Les styles XMED sont décodés par observation (`xmed_voir.py`) et non d'après une
+- Les styles XMED sont décodés par observation (`xmed_voir.py`), sans le gras ni
+  l'italique, et non d'après une
   documentation.
 - Ces outils servent à **comprendre** un film pour le réécrire. Ils ne **jouent** pas
   un `.dcr`.

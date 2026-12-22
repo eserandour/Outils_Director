@@ -1,63 +1,60 @@
 <!DOCTYPE html>
 <html lang="fr">
-<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
-<!-- MODÈLE de page de portage (gabarit du site reboot). Remplacer : TITRE, AUTEUR, DATE, 800 / 600,
-     contenu-800 (= largeur de la scène), data-plein-ecran (rapport largeur/hauteur : 4x3, 16x9,
-     ou les dimensions exactes, ex. 600x600), le lien Source et la note. -->
+<!-- =====================================================================================
+     MODÈLE de page de présentation d'une œuvre portée.
+     Remplacez : TITRE, AUTEUR, DATE, SOURCE (lien vers la publication d'origine),
+     800 / 600 (taille de la scène d'origine) et le texte sur les droits.
+     La page n'utilise aucune feuille de style extérieure : adaptez-la à votre site.
+     ===================================================================================== -->
 <!-- « TITRE » : animation Shockwave fichier.dcr (AUTEUR, DATE) -->
 <!-- Résolution d'origine : 800 x 600, fond noir, N images/s -->
-<!-- Portage JavaScript reconstitué depuis le fichier .dcr (partition, scripts Lingo et comportements décodés) -->
-<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
 <head>
-<title>Philippe Castellin</title>
-<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-<link rel="stylesheet" href="../../../css/style.css" />
-<link rel="stylesheet" href="../../../lib/plein-ecran/plein-ecran.css?v=7" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITRE — AUTEUR</title>
 <style>
-.oeuvre { position: relative; }
-canvas {
-  display: block;
-  width: 100%;
-  height: auto; /* 800 x 600, soit 4/3 */
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: #000000;
-}
+  body { margin: 0; padding: 20px; background: #fff; color: #222; font: 15px/1.5 Georgia, "Times New Roman", serif; }
+  .contenu { max-width: 800px; margin: 0 auto; }              /* = largeur de la scène */
+  .scene { position: relative; background: #000; }
+  .scene canvas { display: block; width: 100%; height: auto; } /* garde le rapport 800 × 600 */
+  .scene:fullscreen { display: flex; align-items: center; justify-content: center; }
+  .scene:fullscreen canvas { width: auto; height: auto; max-width: 100vw; max-height: 100vh; }
+  #pleinEcran { margin: 8px 0 16px; font: inherit; cursor: pointer; }
+  /* bouton de démarrage, pour une œuvre sonore (les navigateurs exigent un clic avant le son) */
+  #start { position: absolute; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%);
+           padding: 10px 20px; font-size: 16px; cursor: pointer; }
 </style>
 </head>
-<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
 <body>
-<div id="titre"><img src="../../../images/blanc-560x93.png" width="560" height="93" alt="Blanc" /></div>
-<div id="navigation">
-  <a href="../../../index.htm"><img src="../../../images/quitter.png" width="18" height="18" alt="quitter" /></a>
-</div>
-<hr style="width:90%; margin:auto; margin-bottom:30px;">
-<div class="contenu-800">
-  <div id="oeuvre-scene" class="oeuvre" data-plein-ecran="4x3" data-echelle="libre">
+<div class="contenu">
+  <h1>TITRE</h1>
+  <div class="scene" id="scene">
+    <!-- œuvre sonore : décommentez le bouton et passez-le à start() plus bas
+    <button id="start">Démarrer + activer le son</button> -->
     <canvas id="oeuvre" width="800" height="600"></canvas>
   </div>
-  Auteur : Philippe Castellin<br>
-  Titre : TITRE<br>
-  Date : DATE<br>
-  Source : <a href="https://www.akenaton-docks.fr/DOCKS-datas_f/collect_f/auteurs_f/C_f/CASTELLIN_f/castellin.html" target="_blank"> DOC(K)S</a><br>
-  Publication sur le Web en 2026 par Entropie<br>
-  <br>
-  Contrairement à «&nbsp;Carte du tendre&nbsp;», pour laquelle Philippe Castellin m'avait explicitement donné son accord en vue d'une publication dans reboot, je ne dispose pas d'un accord formel concernant la publication de «&nbsp;TITRE&nbsp;». Je suis toutefois convaincu que Philippe aurait accueilli favorablement cette initiative, car cette œuvre n'était plus lisible en ligne depuis plusieurs années, d'où sa reprogrammation en JavaScript. Si cette publication devait soulever la moindre objection de la part de ses ayants droit, je les remercie de bien vouloir me contacter.
+  <button id="pleinEcran">Plein écran</button>
+  <p>
+    Auteur : AUTEUR<br>
+    Titre : TITRE<br>
+    Date : DATE<br>
+    Source : <a href="SOURCE" target="_blank">publication d'origine</a><br>
+    Reprogrammation en JavaScript : NOM, ANNÉE
+  </p>
+  <p>
+    Droits : indiquez ici l'accord des auteurs ou de leurs ayants droit, ou, à défaut,
+    la démarche suivie et la façon de vous contacter.
+  </p>
 </div>
-<footer>
-  <div id="footer" >
-    <p style="float:left;">&nbsp;</p>
-    <p style="text-align:right;">&nbsp;</p>
-  </div>
-</footer>
 
-<!-- Javascript -->
-<script src="../../../lib/plein-ecran/plein-ecran.js?v=7"></script>
 <script src="oeuvre.js" charset="utf-8"></script>
 <script>
   OEUVRE.start(document.getElementById("oeuvre"));
+  // œuvre sonore :  OEUVRE.start(document.getElementById("oeuvre"), { bouton: document.getElementById("start") });
+  document.getElementById("pleinEcran").addEventListener("click", function () {
+    var s = document.getElementById("scene");
+    (s.requestFullscreen || s.webkitRequestFullscreen).call(s);
+  });
 </script>
 </body>
-<!-- +++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
 </html>

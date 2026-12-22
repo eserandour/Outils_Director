@@ -107,9 +107,10 @@ def main():
     X, S = sys.argv[1], sys.argv[2]
     os.makedirs(S, exist_ok=True)
     proprio = table_keyx(X)
-    for nd, (_, cases) in enumerate(distributions(X), 1):
-        for m, cast in enumerate(cases, 1):
-            mo = proprio.get(cast, {}) if cast else {}
+    for dist in distributions(X):
+        nd = dist.num
+        for m, cast in dist.membres():
+            mo = proprio.get(cast, {})
             if not ('ediM' in mo or 'snd ' in mo):
                 continue
             t, nom, spec, infos = fiche(X, cast)

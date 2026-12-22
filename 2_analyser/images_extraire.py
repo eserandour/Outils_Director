@@ -89,9 +89,10 @@ def main():
     X, S = sys.argv[1], sys.argv[2]
     os.makedirs(S, exist_ok=True)
     proprio = table_keyx(X)
-    for nd, (_, cases) in enumerate(distributions(X), 1):
-        for m, cast in enumerate(cases, 1):
-            if not cast or 'BITD' not in proprio.get(cast, {}):
+    for dist in distributions(X):
+        nd = dist.num
+        for m, cast in dist.membres():
+            if 'BITD' not in proprio.get(cast, {}):
                 continue
             t, nom, spec, _ = fiche(X, cast)
             im, (w, h, bpp, rx, ry) = decoder(spec, lire(X, proprio[cast]['BITD'], 'BITD'))

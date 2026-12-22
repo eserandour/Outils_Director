@@ -1,9 +1,9 @@
 // =====================================================================================
 // oeuvre.js — MODÈLE de portage d'un film Director en JavaScript
 // =====================================================================================
-// Ce fichier rassemble les briques réutilisées d'un portage à l'autre (elles viennent de
-// « Si l'art... »). Il fonctionne tel quel : il affiche un texte gris qui apparaît par un
-// fondu en pixels, et un « Q » cliquable. Remplacez la partie « L'ŒUVRE » par la vôtre.
+// Ce fichier rassemble les briques réutilisées d'un portage à l'autre. Il fonctionne tel
+// quel : il affiche un texte gris qui apparaît par un fondu en pixels, et un « Q » cliquable
+// qui ouvre une page web. Remplacez la partie « L'ŒUVRE » par la vôtre.
 //
 // PRINCIPES
 //  - Un seul <canvas> à la taille d'origine de la scène (W × H). La page l'agrandit en CSS ;
@@ -24,7 +24,7 @@
   var W = 800, H = 600;                                     // taille de la scène (DRCF)
   var TIMES = '"Times New Roman", "Liberation Serif", Times, serif';
   var ARIAL = 'Arial, "Liberation Sans", Helvetica, sans-serif';
-  var URL_AUTEUR = "https://www.akenaton-docks.fr/DOCKS-datas_f/collect_f/auteurs_f/C_f/CASTELLIN_f/castellin.html";
+  var URL_RETOUR = "https://example.org/";                 // page ouverte par « Q » (à remplacer)
 
   var canvas, ctx, cible, cctx, opts;
   var S = { bloque: false, file: [], souris: null, survol: null };
@@ -138,7 +138,7 @@
     c.fillStyle = "#000"; c.fillRect(0, 0, W, H);   // couleur de fond de la scène
     if (E.texte) {
       c.font = "22px " + ARIAL; c.fillStyle = "rgb(187,187,187)";
-      centre(c, "si l'art", 400, 293, 0);
+      centre(c, "texte d'exemple", 400, 293, 0);
     }
     c.font = "10px " + ARIAL; c.fillStyle = "rgb(255,0,0)"; centre(c, "Q", 386, 535, 0);
   }
@@ -150,7 +150,7 @@
   function spriteSous(p) { return dans(p, Z_Q) ? "q" : null; }
   function entree(s) { canvas.style.cursor = s ? "crosshair" : "default"; }   // mouseEnter / mouseLeave
   function clic(s) {                                                         // mouseUp
-    if (s === "q") window.open(opts.urlRetour || URL_AUTEUR, "_blank");
+    if (s === "q") window.open(opts.urlRetour || URL_RETOUR, "_blank");
   }
 
   // ------------------------------------------------------------------------------------
@@ -185,9 +185,12 @@
       S.souris = coord(e); initAudio(); S.file.push(S.souris);
       if (!S.bloque && !trans) frontiere();       // tout de suite si possible (le clic garde son « geste »)
     });
-    E.debut = maintenant();
-    dessiner(cctx); montrer(0);
-    requestAnimationFrame(boucle);
+    dessiner(cctx); montrer(0);                     // la première image, avant tout clic
+    if (opts.bouton) {                               // œuvre sonore : on attend le bouton
+      opts.bouton.addEventListener("click", function () {
+        opts.bouton.remove(); initAudio(); E.debut = maintenant(); requestAnimationFrame(boucle);
+      });
+    } else { E.debut = maintenant(); requestAnimationFrame(boucle); }
   }
 
   window.OEUVRE = { start: start };
