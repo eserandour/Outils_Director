@@ -302,7 +302,7 @@ def analyser_xmed(octets):
         esp = val(23, 0)
         if esp >= 0x80000000:
             esp -= 0x100000000
-        res['styles'].append({'taille': val(3, 12), 'couleur': couleur, 'police': val(20, 1),
+        res['styles'].append({'taille': val(3, 12), 'couleur': couleur, 'police': val(20, 0),
                               'espacement': esp / 65536, 'champs': cur})
     # 0004 et 0005 : (position, n°) ; « _ » ou « = » reprend la valeur précédente
     for cle, nom in (('0004', 'runs'), ('0005', 'par_runs')):

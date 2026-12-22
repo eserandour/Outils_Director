@@ -53,7 +53,7 @@ def main():
                     npar = [n for pos, n in x['par_runs'] if pos <= p0][-1:] or [0]
                     al = x['paras'][npar[0]] if npar[0] < len(x['paras']) else 'gauche'
                     if st:
-                        pol = x['polices'][st['police'] - 1] if 0 < st['police'] <= len(x['polices']) else '?'
+                        pol = x['polices'][st['police'] - 1] if 0 < st['police'] <= len(x['polices']) else 'police ?'
                         details.append('début du texte : %s %d pt, couleur %s, espacement %g, alignement : %s (détail : xmed_voir.py)'
                                        % (pol, st['taille'], st['couleur'], st['espacement'], al))
             if 'STXT' in morceaux:

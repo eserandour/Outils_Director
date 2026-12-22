@@ -29,7 +29,9 @@
   main.
 - Chaque script est rattaché au membre qui le porte ; les scripts orphelins sont signalés.
 - `xmed_voir.py` affiche les styles décodés (taille, police, couleur, espacement,
-  alignement, fond du membre).
+  alignement, fond du membre). Quand un style ne nomme pas de police, les outils
+  l'affichent « ? » au lieu de supposer la première de la table (Geneva), ce qui était
+  faux sur « Patience », « Fondu au noir » et « FIAT ! ».
 
 **Diffusion**
 

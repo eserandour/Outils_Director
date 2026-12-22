@@ -45,7 +45,12 @@ Dans un style (section 0006), on a reconnu :
     - un premier nombre qui contient le style : 1 = normal, 2 = italique (vérifié sur nos
       textes ; gras et souligné non vérifiés) ;
     - parfois, juste avant l'espacement, le n° de la police dans la section 0008
-      (1 = la première) ; absent = police par défaut.
+      (1 = la première) ; absent = police par défaut, affichée « ? ».
+      ATTENTION : c'est le cas le plus fréquent, et cette police par défaut n'est PAS
+      forcément la première de la table (Geneva y figure presque toujours, comme police
+      du système). Sur « Patience », « Fondu au noir » et « FIAT ! », le vrai lecteur
+      affiche Tahoma, Arial, Times : une autre police de la table. Où Director range ce
+      choix n'a pas été trouvé ; il faut le vérifier sur une capture (4_mesurer).
 Exemple (crédit de « Si l'art... ») : « 2 0 A 2 1 0 BB00 0 FFFF 0 A0000 0 3 0 10000 »
     = italique, 10 points, gris BB, police n° 3 (Times New Roman), espacement 1.
 Les styles sont numérotés dans l'ordre de la section 0006 ; la section 0004 dit lequel
@@ -89,7 +94,7 @@ def main():
             continue
         st = x['styles'][n]
         pol = x['polices'][st['police'] - 1] if 0 < st['police'] <= len(x['polices']) else '?'
-        print('              %2d  %5d   %d %-15s %-16s %6g' % (n, st['taille'], st['police'], pol[:15], st['couleur'], st['espacement']))
+        print('              %2d  %5d   %s %-15s %-16s %6g' % (n, st['taille'], st['police'] or '?', pol[:15], st['couleur'], st['espacement']))
     # le texte, avec la marque [n] là où commence le style n
     t, marques = x['texte'], dict(x['runs'])
     morceaux = []

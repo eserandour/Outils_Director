@@ -117,9 +117,14 @@ La taille de la scène est celle du canevas du portage.
 Distribution 1 « Interne » : membres 1 à 89
   38  Xtra (texte, Flash...) « SILART »  [Thum, XMED]  polices ['Geneva', 'Arial']
         texte : "si l'art "
-        début du texte : Geneva 24 pt, couleur (187, 187, 187), espacement -1, alignement : centre
+        début du texte : police ? 24 pt, couleur (187, 187, 187), espacement -1, alignement : centre
   74  script                 « lanceson »  []
 ```
+
+« police ? » veut dire que le style ne nomme pas de police : c'est le cas le plus
+fréquent. La police est alors l'une de celles de la liste `polices`, mais pas forcément
+la première (Geneva y figure presque toujours, comme police du système). Vérifiez-la sur
+une capture du vrai lecteur (étape 3).
 
 Les **numéros** sont ceux de Director, ceux qu'utilisent la partition et les scripts.
 Une distribution ne commence pas toujours au membre 1 : le premier numéro (« minMember »)

@@ -90,7 +90,7 @@ handlers Lingo reconstitués sans reste, 130 images et textes dessinés, 130 son
 | **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 | `.dir` / `.dxr` non compressés |
 | **Partition** | Director 6 à 11.5, boucles (film loops) | Director 5 |
 | **Scripts Lingo** | Director 6 à 11.5 | — |
-| **Textes** | champs, textes (XMED : polices, tailles, couleurs, espacement, alignement), textes enrichis de Director 6 et leur image | gras, italique |
+| **Textes** | champs, textes (XMED : tailles, couleurs, espacement, alignement ; la police quand le style la nomme), textes enrichis de Director 6 et leur image | gras, italique |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio) | sons Mac non compressés (→ WAV) |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions | — |
