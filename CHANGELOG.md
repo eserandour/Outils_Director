@@ -31,10 +31,11 @@
 - Numérotation des membres lue dans le fichier (MCsL) : plus de décalage à corriger à la
   main.
 - Chaque script est rattaché au membre qui le porte ; les scripts orphelins sont signalés.
-- `xmed_voir.py` affiche les styles décodés (taille, police, couleur, espacement,
-  alignement, fond du membre). Quand un style ne nomme pas de police, les outils
-  l'affichent « ? » au lieu de supposer la première de la table (Geneva), ce qui était
-  faux sur « Patience », « Fondu au noir » et « FIAT ! ».
+- **Styles des textes** (XMED) lus selon leur vrai codage, celui du moteur Paige : la
+  **police** de chaque passage (auparavant presque toujours annoncée, à tort, en
+  Geneva), la **taille** exacte (auparavant parfois fausse de 2 points), le **gras**,
+  l'**italique**, le souligné. Vérifié sur Patience, Fondu au noir, FIAT ! et Si l'art.
+- `xmed_voir.py` affiche ces styles en tableau, avec la boîte, le fond et l'alignement.
 
 **Diffusion**
 

@@ -117,14 +117,14 @@ La taille de la scène est celle du canevas du portage.
 Distribution 1 « Interne » : membres 1 à 89
   38  Xtra (texte, Flash...) « SILART »  [Thum, XMED]  polices ['Geneva', 'Arial']
         texte : "si l'art "
-        début du texte : police ? 24 pt, couleur (187, 187, 187), espacement -1, alignement : centre
+        début du texte : Arial 24 pt, couleur (187, 187, 187), espacement -1, alignement : centre
   74  script                 « lanceson »  []
 ```
 
-« police ? » veut dire que le style ne nomme pas de police : c'est le cas le plus
-fréquent. La police est alors l'une de celles de la liste `polices`, mais pas forcément
-la première (Geneva y figure presque toujours, comme police du système). Vérifiez-la sur
-une capture du vrai lecteur (étape 3).
+La police, la taille, le gras et l'italique sont ceux que l'auteur avait choisis. Ce
+que le public voyait pouvait différer : une police Mac (Geneva, Chicago, Courier, Apple
+Chancery…) absente d'un PC y était remplacée par une autre. Pour ces polices-là, comparez
+avec une capture du vrai lecteur (étape 3) et décidez quel rendu le portage doit suivre.
 
 Les **numéros** sont ceux de Director, ceux qu'utilisent la partition et les scripts.
 Une distribution ne commence pas toujours au membre 1 : le premier numéro (« minMember »)
@@ -269,15 +269,16 @@ python3 -I 2_analyser/xmed_voir.py analyse_film/x/0694_XMED.bin
 ```
 boîte      : 313 × 11      fond du membre : (0, 0, 0)
 polices    : 1 Geneva, 2 Arial, 3 Times New Roman
-styles     :  n°  taille  police            couleur          espacement
-               7     10   3 Times New Roman (187, 187, 187)       1
+styles     :  n°  taille  police            style       couleur          espacement
+               7     10   Times New Roman   gras ital.  (187, 187, 187)       1
 texte      : [7]ph.castellin/Akenaton prod.
 paragraphe : centre
 ```
 
 `[7]` marque l'endroit où commence le style n° 7. Le programme donne la taille de la
 boîte, la **couleur de fond du membre**, et pour chaque style la taille (en points), la
-police, la couleur et l'espacement des lettres ; puis l'alignement des paragraphes.
+police, le gras, l'italique, le soulignement, la couleur et l'espacement des lettres ;
+puis l'alignement des paragraphes.
 Avec `--brut`, il montre aussi les sections telles quelles.
 
 La couleur de fond compte : avec l'encre « copie », Director « colorise » le texte avec
@@ -286,8 +287,9 @@ sa couleur de fond, et une autre couleur est combinée (OU binaire) avec la coul
 premier plan. C'est ce qui explique qu'un texte noté gris sur fond noir s'affiche dans
 un bandeau coloré quand le script change la couleur du sprite.
 
-Ce format n'est pas documenté : ces correspondances ont été établies par comparaison
-avec le vrai lecteur. Le gras et l'italique n'ont pas encore été trouvés.
+Ce format est celui du moteur de texte Paige, que Director utilisait. Son codage a été
+repris des travaux du lecteur libre DirPlayer, puis vérifié sur nos œuvres (détails en
+tête de `xmed_voir.py`).
 
 ---
 
@@ -444,9 +446,8 @@ est lu »). En résumé :
   fournies : le programme le signale et prend la palette Mac.
 - `sons_extraire.py` lit les MP3 de Shockwave. La conversion des sons Mac non compressés
   en WAV suit le format publié, mais aucune de nos œuvres n'en contenait.
-- Les styles XMED sont décodés par observation (`xmed_voir.py`), sans le gras ni
-  l'italique, et non d'après une
-  documentation.
+- Les styles des textes (XMED) donnent la police choisie par l'auteur ; une police Mac
+  absente d'un PC y était remplacée : vérifier le rendu sur une capture.
 - Ces outils servent à **comprendre** un film pour le réécrire. Ils ne **jouent** pas
   un `.dcr`.
   - Pour essayer de lire un film directement dans le navigateur, il existe DirPlayer

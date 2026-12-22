@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(ICI, '..', '2_analyser'))
 from images_extraire import packbits, decoder, texte_dessine, PALETTE_MAC16   # noqa: E402
 from lingo_decompiler import decompiler_handler, E                              # noqa: E402
 import partition                                                                 # noqa: E402
+from commun import LecteurPaige                                                  # noqa: E402
 
 
 def spec_image(w, h, bpp, pitch):
@@ -77,6 +78,20 @@ class Images(unittest.TestCase):
         self.assertEqual(im.getpixel((1, 0)), (0, 0, 0, 255))
         self.assertEqual(im.getpixel((3, 0)), (0, 0, 0, 85))
         self.assertEqual(im.getpixel((2, 1)), (255, 0, 0, 255))
+
+
+class TextesPaige(unittest.TestCase):
+
+    def test_nombres_et_repetitions(self):
+        # 12, 3, « encore 3 », puis « encore 3 » × 4 (octet C1 suivi du nombre de fois)
+        L = LecteurPaige(b'\x01C\x013\x81\xc1\x04\x02-A\x01FFFF')
+        self.assertEqual([L.nombre() for _ in range(8)], [12, 3, 3, 3, 3, 3, 3, -10])
+        self.assertEqual(L.nombre(), 0xFFFF)
+
+    def test_bloc_d_octets(self):
+        L = LecteurPaige(b'\x0005,\x04Abcd\x017')
+        self.assertEqual(L.octets(), b'\x04Abcd')
+        self.assertEqual(L.nombre(), 7)
 
 
 def assembler(prog):

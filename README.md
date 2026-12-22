@@ -92,7 +92,7 @@ reconstitution, 213 images et textes dessinés, 159 sons, aucune étape en éche
 | **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 ; `.dir` non compressé (Director 8.5) | `.dxr`, `.cst` |
 | **Partition** | Director 6 à 11.5, boucles (film loops) | Director 5 |
 | **Scripts Lingo** | Director 6 à 11.5 ; dans un `.dir`, le texte d'origine avec ses commentaires | — |
-| **Textes** | champs, textes (XMED : tailles, couleurs, espacement, alignement ; la police quand le style la nomme), textes enrichis de Director 6 et leur image | gras, italique |
+| **Textes** | champs, textes (XMED : police, taille, gras, italique, couleur, espacement, alignement), textes enrichis de Director 6 et leur image | souligné |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions | — |
@@ -117,7 +117,7 @@ python3 -I tests/verifier_corpus.py  mes_films/  bilan/    # bilan sur un dossie
 
 ## Crédits
 
-La structure des fichiers Director a été établie grâce aux travaux publiés de [ProjectorRays](https://github.com/ProjectorRays/ProjectorRays) et du moteur Director de [ScummVM](https://www.scummvm.org). Le reste a été établi par comparaison avec le lecteur Shockwave 11.5 sous Wine : styles des textes, rythmes réels, rendu des polices.
+La structure des fichiers Director a été établie grâce aux travaux publiés de [ProjectorRays](https://github.com/ProjectorRays/ProjectorRays) et du moteur Director de [ScummVM](https://www.scummvm.org). Le codage des styles de texte (format du moteur Paige) vient du lecteur libre [DirPlayer](https://github.com/igorlira/dirplayer-rs) ; il a été réécrit ici et vérifié sur nos œuvres. Le reste a été établi par comparaison avec le lecteur Shockwave 11.5 sous Wine : boîtes et fonds des textes, rythmes réels, rendu des polices.
 
 Les œuvres elles-mêmes restent la propriété de leurs auteurs et ayants droit. Ce dépôt n'en contient aucune.
 

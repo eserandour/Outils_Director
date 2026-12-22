@@ -241,7 +241,10 @@ def sections_xmed(octets):
 
 
 def champs_xmed(b):
-    """Lit les champs d'une section. Codage (relevé par observation) :
+    """Découpe une section en « champs », pour l'affichage brut (xmed_voir.py --brut) et
+    pour les sections qui n'ont pas encore été décodées proprement (boîte, fond,
+    changements de style). Les styles et les polices, eux, sont lus avec LecteurPaige, qui
+    applique le vrai codage. Codage relevé ici par observation, approximatif :
          \x01v ou \x02v   une valeur v (hexadécimal en clair)
          \x81              « même valeur que le champ précédent »
          \x82              champ vide
@@ -270,6 +273,147 @@ def champs_xmed(b):
     return out
 
 
+class LecteurPaige:
+    """Lit les nombres d'une section XMED. Le texte des membres « texte » de Director 7 et
+    suivants est enregistré par le moteur de texte Paige (de DataPak), qui « tasse » ses
+    nombres ainsi (méthode de Paige appelée « pack ») :
+        un octet de contrôle c, puis :
+        - si c < 0x80 : un nombre écrit en hexadécimal en clair ('1A', '-3'...) ;
+          si les 4 bits du bas de c valent 1, c'est un entier court (16 bits) ;
+        - si c a le bit 0x80 : « encore la même valeur que la précédente » ;
+          si c a aussi le bit 0x40, l'octet suivant n dit combien de fois (n en tout).
+    Exemple : 01 'C' 01 '3' 81 C1 05  ->  12, 3, 3, puis 3 encore 5 fois.
+    Ce codage, et l'ordre des champs lus plus bas, viennent du lecteur libre DirPlayer
+    (https://github.com/igorlira/dirplayer-rs), qui s'appuie sur le code de Paige ; ils ont
+    été vérifiés ici sur les textes de nos œuvres (voir analyser_xmed)."""
+    def __init__(self, octets):
+        self.b, self.p, self.derniere, self.reste_a_repeter = octets, 0, 0, 0
+
+    def reste(self):
+        return len(self.b) - self.p
+
+    def nombre(self):
+        if self.reste_a_repeter > 0:
+            self.reste_a_repeter -= 1
+            return self.derniere
+        if self.p >= len(self.b):
+            return 0
+        c = self.b[self.p]; self.p += 1
+        if c & 0x80:                                   # répétition
+            v = self.derniere
+            if c & 0x40 and self.p < len(self.b):
+                self.reste_a_repeter = self.b[self.p] - 1; self.p += 1
+        else:
+            q = self.p
+            while self.p < len(self.b) and chr(self.b[self.p]) in '0123456789ABCDEFabcdef-':
+                self.p += 1
+            t = self.b[q:self.p].decode('ascii')
+            v = int(t, 16) if t not in ('', '-') else 0
+            if c & 0x0F == 1:
+                v &= 0xFFFF
+        self.derniere = v
+        return v
+
+    def octets(self):
+        """Un bloc d'octets bruts : 0x00, sa longueur en hexadécimal, une virgule, les octets."""
+        if self.p >= len(self.b) or self.b[self.p] != 0:
+            return None
+        self.p += 1; q = self.p
+        while self.p < len(self.b) and chr(self.b[self.p]) in '0123456789ABCDEF':
+            self.p += 1
+        n = int(self.b[q:self.p] or b'0', 16)
+        if self.p < len(self.b) and self.b[self.p] == ord(','):
+            self.p += 1
+        d = self.b[self.p:self.p + n]; self.p += n
+        return d
+
+
+def version_xmed(sec):
+    """Le premier nombre de la section 0000 est la version du format Paige (0x40001 dans
+    tous nos films) ; certains champs n'existent qu'à partir de telle version."""
+    return LecteurPaige(sec['0000'][0]).nombre() if '0000' in sec else 0x40001
+
+
+def polices_paige(b, ver):
+    """Section 0008 : la table des polices, dans l'ordre où les styles y renvoient (n° 0 =
+    la première). Chaque entrée : un nom (bloc de 64 octets : 1 octet de longueur + lettres),
+    à partir de la version 0x1000E un second nom (presque toujours vide), puis des réglages."""
+    L, noms = LecteurPaige(b), []
+    while L.reste() > 0 and L.b[L.p] == 0:
+        for k in range(2 if ver >= 65550 else 1):
+            d = L.octets()
+            if d is None:
+                break
+            if d and d[0]:
+                noms.append(d[1:1 + d[0]].decode('mac_roman'))
+            elif k == 0:
+                noms.append('')
+        for _ in range(4):
+            L.nombre()
+        if ver >= 65552:
+            L.nombre()
+        L.nombre()
+        L.nombre()
+        for _ in range(8):
+            L.nombre()
+        if ver >= 256:
+            L.nombre(); L.nombre()
+    return noms
+
+
+def styles_paige(b, ver):
+    """Section 0006 : les styles. D'abord leur nombre, puis pour chaque style, dans l'ordre :
+         n° de police (dans la table 0008, à partir de 0), 2 nombres, la taille « de
+         feuille de style », 1 nombre, 4 nombres,
+         couleur du texte (4 nombres : R, V, B sur 16 bits, puis 1 inutilisé),
+         couleur de fond (idem), [1 nombre si version < 0x1000B],
+         11 nombres « à virgule fixe » (valeur × 65536) : largeur, TAILLE en points (n° 1),
+           débords gauche et droit, marges haut et bas, crénage (n° 6),
+           ESPACEMENT des lettres (n° 7), puis 3 autres,
+         [1 si version < 0x1000B], [1 si version >= 0x1000F], 1 « refcon », 1 nombre,
+         8 nombres, puis 32 indicateurs de style : GRAS (n° 0), ITALIQUE (n° 1),
+           SOULIGNÉ (n° 2), ... (0 = non),
+         [1 si version >= 0x10000], [4 si version >= 0x10010], [1 si version >= 0x10013].
+    Vérifié sur nos œuvres : polices de « Patience » (Tahoma), « Fondu au noir » (Arial),
+    « FIAT ! » (Times) et « Si l'art... » (Times et Arial, tailles, italiques, espacements),
+    qui avaient été retrouvées à l'œil sur le vrai lecteur."""
+    L, styles = LecteurPaige(b), []
+    L.nombre()                                         # nombre de styles (indicatif)
+    while L.reste() > 4 and len(styles) < 500:
+        st = {}
+        st['n_police'] = L.nombre()
+        L.nombre(); L.nombre(); L.nombre(); L.nombre()
+        for _ in range(4):
+            L.nombre()
+        c = [L.nombre() for _ in range(4)]
+        st['couleur'] = tuple((x >> 8) & 255 for x in c[:3])
+        f = [L.nombre() for _ in range(4)]
+        st['fond'] = tuple((x >> 8) & 255 for x in f[:3])
+        if ver < 65547:
+            L.nombre()
+        fixes = [L.nombre() for _ in range(11)]
+        st['taille'] = round(fixes[1] / 65536, 2)
+        st['espacement'] = round(fixes[7] / 65536, 2)
+        if ver < 65547:
+            L.nombre()
+        if ver >= 65551:
+            L.nombre()
+        L.nombre(); L.nombre()
+        for _ in range(8):
+            L.nombre()
+        drapeaux = [L.nombre() for _ in range(32 if ver >= 257 else 16)]
+        st['gras'], st['italique'], st['souligne'] = (bool(x) for x in drapeaux[:3])
+        if ver >= 65536:
+            L.nombre()
+        if ver >= 65552:
+            for _ in range(4):
+                L.nombre()
+        if ver >= 65555:
+            L.nombre()
+        styles.append(st)
+    return styles
+
+
 def _hexa(v, defaut=0):
     try:
         return int(v, 16)
@@ -283,12 +427,14 @@ def analyser_xmed(octets):
         boite       (largeur, hauteur) de la boîte de texte
         fond        couleur de fond du membre (r, v, b) ; noir par défaut
         polices     les noms de la table des polices (numérotée à partir de 1)
-        styles      liste de styles : taille (points), couleur (r, v, b), police (n°),
-                    espacement (pixels entre les lettres)
+        styles      liste de styles : taille (points), couleur (r, v, b), police (n° dans
+                    la table, à partir de 1) et nom_police, espacement (pixels ajoutés
+                    entre les lettres), gras, italique, souligne (vrai / faux)
         runs        [(position dans le texte, n° de style)] : quel style à partir de quel caractère
         paras       alignement des paragraphes ('gauche', 'centre', 'droite')
         par_runs    [(position, n° de paragraphe)]
-    Format non documenté : ce décodage vient de l'observation (voir xmed_voir.py)."""
+    Les styles et les polices suivent le codage du moteur Paige (voir styles_paige) ; la
+    boîte, le fond et l'alignement viennent de l'observation (voir xmed_voir.py)."""
     sec = sections_xmed(octets)
     res = {'texte': texte_xmed(octets) or '', 'polices': polices_xmed(octets), 'styles': [], 'runs': [],
            'paras': [], 'par_runs': [], 'boite': (0, 0), 'fond': (0, 0, 0)}
@@ -299,29 +445,16 @@ def analyser_xmed(octets):
     if len(v) > 32:
         res['boite'] = (_hexa(v[29]), _hexa(v[28]))
         res['fond'] = tuple(_hexa(v[k]) >> 8 for k in (30, 31, 32))
-    # 0006 : styles. n enregistrements de longueur égale ; le 1er champ de la section est à part.
-    b6, n6 = sec.get('0006', (b'', 0))
-    ch = champs_xmed(b6)[1:]
-    if ch and ch[-1] == '|':
-        ch = ch[:-1]
-    L = len(ch) // n6 if n6 else 0
-    prec = []
-    for r in range(n6):
-        cur = []
-        for i, x in enumerate(ch[r * L:(r + 1) * L]):
-            if x == 's':
-                x = prec[i] if i < len(prec) else 'd'
-            elif x == '=':
-                x = cur[-1] if cur else 'd'
-            cur.append(x)
-        prec = cur
-        val = lambda i, d=0: _hexa(cur[i], d) if i < len(cur) and cur[i] not in ('d', '_', '?') else d
-        couleur = (0, 0, 0) if cur[9:10] in (['d'], []) else tuple(val(k) >> 8 for k in (9, 10, 11))
-        esp = val(23, 0)
-        if esp >= 0x80000000:
-            esp -= 0x100000000
-        res['styles'].append({'taille': val(3, 12), 'couleur': couleur, 'police': val(20, 0),
-                              'espacement': esp / 65536, 'champs': cur})
+    # 0006 : styles, 0008 : polices (codage Paige, voir LecteurPaige et styles_paige)
+    ver = version_xmed(sec)
+    noms = polices_paige(sec.get('0008', (b'', 0))[0], ver)
+    if noms:
+        res['polices'] = noms
+    for st in styles_paige(sec.get('0006', (b'', 0))[0], ver):
+        k = st['n_police']
+        st['police'] = k + 1 if 0 <= k < len(res['polices']) else 0       # n° à partir de 1 ; 0 = inconnue
+        st['nom_police'] = res['polices'][k] if st['police'] else '?'
+        res['styles'].append(st)
     # 0004 et 0005 : (position, n°) ; « _ » ou « = » reprend la valeur précédente
     for cle, nom in (('0004', 'runs'), ('0005', 'par_runs')):
         t = []
