@@ -2,6 +2,8 @@
 
 **Outils pour comprendre, mesurer et porter vers le Web des œuvres Macromedia Director / Shockwave (`.dcr`).**
 
+Version 1.1 — 23 décembre 2026 · [historique des versions](CHANGELOG.md)
+
 Le lecteur Shockwave a été abandonné par Adobe en 2019, et aucun navigateur actuel ne sait plus l'utiliser. Des œuvres de poésie numérique et d'art en ligne des années 1995 à 2010 sont ainsi devenues illisibles. Ces outils ont servi à les **reprogrammer en JavaScript**, le plus fidèlement possible, pour le site [reboot](https://www.entropie.org/reboot/). Les premières œuvres portées sont de Philippe Castellin (DOC(K)S / Akenaton), d'Alexandre Gherban et de Tibor Papp.
 
 La méthode tient en cinq étapes :

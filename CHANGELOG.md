@@ -1,6 +1,6 @@
 # Historique
 
-## 1.1 — décembre 2026
+## 1.1 — 23 décembre 2026
 
 **Plus d'œuvres lues**
 
