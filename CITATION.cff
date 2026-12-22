@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ces outils dans un travail publié, merci de les citer ainsi."
+title: "Outils_Director : outils pour porter vers le Web des œuvres Macromedia Director / Shockwave"
+authors:
+  - name: "Entropie"
+version: "1.1"
+date-released: "2026-12-23"
+license: MIT
+url: "https://www.entropie.org/reboot/outils.htm"
+keywords:
+  - "Macromedia Director"
+  - "Shockwave"
+  - "Lingo"
+  - "digital preservation"
+  - "electronic literature"
+  - "digital poetry"
+  - "web archiving"

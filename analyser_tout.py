@@ -11,8 +11,8 @@ Crée dans dossier_resultat :
     membres.txt      l'inventaire de la distribution, avec les textes (membres.py)
     lingo.txt        les scripts Lingo reconstitués, lisibles (lingo_decompiler.py)
     lingo_brut.txt   les mêmes, instruction par instruction (lingo_desassembler.py)
-    partition.txt    la partition image par image (partition.py) + frames.json
-    images/          les images en PNG (images_extraire.py)
+    partition.txt    la partition image par image, et les boucles (partition.py) + frames.json
+    images/          les images en PNG ou JPEG, les textes enrichis dessinés (images_extraire.py)
     sons/            les sons en MP3 / WAV (sons_extraire.py)
 
 Chaque étape est un programme indépendant que l'on peut relancer seul (voir le mode

@@ -34,8 +34,8 @@ On obtient dans `analyse_film/` :
 | `membres.txt`   | inventaire de la distribution, avec les textes              |
 | `lingo.txt`     | les scripts Lingo reconstitués, lisibles (if, repeat, case…) |
 | `lingo_brut.txt`| les mêmes, instruction par instruction                      |
-| `partition.txt` | ce qui change à chaque image (sprites, transitions, scripts)|
-| `images/`       | les images en PNG                                           |
+| `partition.txt` | ce qui change à chaque image (sprites, transitions, scripts), et les boucles |
+| `images/`       | les images en PNG ou JPEG, et les textes enrichis tels qu'ils s'affichaient |
 | `sons/`         | les sons en MP3 / WAV                                       |
 | `x/`            | les ressources brutes                                       |
 
@@ -62,6 +62,7 @@ Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la f
 | [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
 | [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |
 | [`6_modele_portage/`](6_modele_portage) | squelette commenté d'un portage : pages HTML et `oeuvre.js` (texte espacé, fondus en pixels, deux pistes son, événements à la manière de Director) |
+| [`tests/`](tests) | `test_outils.py` (tests automatiques), `verifier_corpus.py` (bilan sur un dossier de films) |
 
 Chaque programme commence par une longue explication du format qu'il lit. Lancé sans argument, il l'affiche.
 
@@ -78,16 +79,37 @@ Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul
 
 ---
 
-## Limites
+## Ce qui est lu
 
-Ces outils ont été construits sur des films de Director 7 à 11.5, et éprouvés sur eux.
+Les outils ont été éprouvés sur 22 films, de Director 6 à 11.5 : 1 340 membres, 860
+handlers Lingo reconstitués sans reste, 130 images et textes dessinés, 130 sons, aucune
+étape en échec. Pour faire le même bilan sur vos films : `tests/verifier_corpus.py`.
 
-- `partition.py` ne lit pas les partitions de Director 6 et antérieurs.
-- `images_extraire.py` gère les images en 1, 8 et 32 bits, avec la palette système. Le 16 bits et les palettes propres au film ne sont pas gérés.
-- Deux parties suivent la documentation du format mais n'ont pas été testées sur des fichiers réels : la lecture des `.dir` non compressés, et la conversion en WAV des sons Mac non compressés.
-- Les styles des textes (XMED) sont décodés par observation, pas d'après une documentation.
+| | éprouvé sur de vrais films | lu d'après le format, jamais vu dans un film |
+|---|---|---|
+| **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 | `.dir` / `.dxr` non compressés |
+| **Partition** | Director 6 à 11.5, boucles (film loops) | Director 5 |
+| **Scripts Lingo** | Director 6 à 11.5 | — |
+| **Textes** | champs, textes (XMED : polices, tailles, couleurs, espacement, alignement), textes enrichis de Director 6 et leur image | gras, italique |
+| **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
+| **Sons** | MP3 (Shockwave Audio) | sons Mac non compressés (→ WAV) |
+| **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions | — |
 
-Les contributions et les corrections sont bienvenues.
+Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac
+et gris, les vidéos (QuickTime, Flash) qu'on récupère à part, les membres 3D (Shockwave 3D).
+
+Si un film résiste, ouvrez une [issue](../../issues) en joignant sa ligne du bilan et le
+message d'erreur — mais pas le film lui-même s'il n'est pas à vous. Voir
+[CONTRIBUER.md](CONTRIBUER.md).
+
+---
+
+## Tests
+
+```bash
+python3 -I tests/test_outils.py                            # décodeurs, sur données fabriquées
+python3 -I tests/verifier_corpus.py  mes_films/  bilan/    # bilan sur un dossier de films
+```
 
 ---
 
@@ -99,4 +121,24 @@ Les œuvres elles-mêmes restent la propriété de leurs auteurs et ayants droit
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Entropie
+[MIT](LICENSE) © 2026 Entropie. Pour citer ce travail : [CITATION.cff](CITATION.cff).
+
+---
+
+## In English
+
+**Outils_Director** is a set of Python tools to understand, measure and rewrite in
+JavaScript works made with Macromedia/Adobe Director and published as Shockwave (`.dcr`),
+a format no browser has been able to play since 2019. It was built to save works of
+digital poetry from the years 1995-2010.
+
+It does not *play* a movie: it extracts and explains it, so that it can be rewritten
+faithfully. `analyser_tout.py film.dcr out/` produces the stage settings, the cast
+inventory with texts and styles, the **Lingo scripts decompiled to readable source**, the
+score frame by frame, and the bitmaps, JPEGs, pre-rendered rich texts and sounds. Other
+tools run the original Shockwave plugin under Wine to capture and time it, measure fonts
+and colours on screenshots, and compare the port with the original.
+
+Tested on 22 movies from Director 6 to 11.5. Documentation and code comments are in
+French. Issues and contributions are welcome, in English or French.
+

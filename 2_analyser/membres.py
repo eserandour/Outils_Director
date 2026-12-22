@@ -10,6 +10,9 @@ Exemple de ligne produite :
     38  Xtra (texte, Flash...)  « SILART »  [Thum, XMED]  polices ['Geneva', 'Arial']
          texte : "si l'art "
 
+Selon le type, le programme donne le texte (champs, textes, textes enrichis), la taille
+des images, la forme et les couleurs des formes (rectangle, ovale...), le genre de bouton.
+
 C'est le premier tableau à regarder : il dit de quoi le film est fait.
 Les numéros sont ceux de Director : la numérotation de chaque distribution commence à
 la valeur « minMember » lue dans le fichier (MCsL), pas toujours à 1.
@@ -55,6 +58,25 @@ def main():
                                        % (pol, st['taille'], st['couleur'], st['espacement'], al))
             if 'STXT' in morceaux:
                 details.append('texte : ' + repr(texte_stxt(lire(X, morceaux['STXT'], 'STXT'))))
+            if 'RTE1' in morceaux:
+                brut = lire(X, morceaux['RTE1'], 'RTE1') or b''
+                details.append('texte : ' + repr(brut.decode('mac_roman')))
+            if 'RTE2' in morceaux:
+                details.append('texte déjà dessiné, lissé : images/d%d_m%03d_texte.png (images_extraire.py)' % (d.num, m))
+            if t == 8 and len(spec) >= 17:
+                forme = {1: 'rectangle', 2: 'rectangle arrondi', 3: 'ovale', 4: 'ligne'}.get(be('H', spec, 0)[0], '?')
+                haut, gauche, bas, droite = be('hhhh', spec, 2)
+                details.append('%s %d × %d, couleur %d, fond %d%s, trait %d px (n° de palette ;'
+                               ' la partition peut les remplacer)' % (
+                                   forme, droite - gauche, bas - haut, spec[12], spec[13],
+                                   '' if forme == 'ligne' else (', plein' if spec[14] else ', vide'), spec[15]))
+            if t == 7 and len(spec) >= 2:
+                details.append({1: 'bouton poussoir', 2: 'case à cocher', 3: 'bouton radio'}.get(
+                    be('H', spec, len(spec) - 2)[0], 'bouton'))
+            if t == 2:
+                details.append('petite partition (film loop) : voir la fin de partition.txt')
+            if t == 4:
+                details.append('palette de couleurs (morceau CLUT), utilisée par images_extraire.py')
             if t == 1 and len(spec) >= 10:
                 haut, gauche, bas, droite = be('hhhh', spec, 2)
                 details.append('image %d × %d' % (droite - gauche, bas - haut))

@@ -1,0 +1,45 @@
+# Historique
+
+## 1.1 — décembre 2026
+
+**Plus d'œuvres lues**
+
+- Partition des films **Director 5 et 6** (fiches de 24 octets), vérifiée sur un film
+  Director 6.
+- **Boucles** (film loops) : leurs petites partitions sont décodées à la fin de
+  `partition.txt`.
+- Images **JPEG** (Director 8 et +) recopiées sans perte, avec leur **transparence** dans
+  un PNG à part.
+- Images **16 bits** ; images 2 et 4 bits et **palettes** propres au film (d'après le
+  format).
+- **Textes enrichis** de Director 5-6 : leur texte dans `membres.txt`, et leur image déjà
+  dessinée, lissée, en couleurs, dans `images/`.
+- `membres.txt` décrit aussi les **formes** (rectangle, ovale, ligne, couleurs, trait) et
+  les **boutons**.
+
+**Lingo lisible**
+
+- Nouveau `lingo_decompiler.py` : les scripts reconstitués (`if`, `repeat`, `case`…),
+  avec les noms d'origine. `lingo.txt` en est maintenant le résultat ; le désassemblage
+  passe dans `lingo_brut.txt`.
+
+**Corrections**
+
+- Numérotation des membres lue dans le fichier (MCsL) : plus de décalage à corriger à la
+  main.
+- Chaque script est rattaché au membre qui le porte ; les scripts orphelins sont signalés.
+- `xmed_voir.py` affiche les styles décodés (taille, police, couleur, espacement,
+  alignement, fond du membre).
+
+**Diffusion**
+
+- Tests automatiques des décodeurs (`tests/test_outils.py`).
+- `tests/verifier_corpus.py` : bilan de l'analyse sur tout un dossier de films.
+- Résumé en anglais dans le README, `CONTRIBUER.md`, `CITATION.cff`.
+- Le modèle de portage ne fait plus référence à un site ou un auteur particulier.
+
+## 1.0 — décembre 2026
+
+Première publication : extraction des `.dcr`, analyse (membres, Lingo désassemblé,
+partition Director 7+, images 1/8/32 bits, sons), lecteur Shockwave sous Wine, outils de
+mesure et de comparaison, modèle de portage.

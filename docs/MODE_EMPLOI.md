@@ -26,8 +26,8 @@ Outils_Director/
 │   ├── membres.py            inventaire de la distribution, avec les textes
 │   ├── lingo_decompiler.py   les scripts Lingo, reconstitués et lisibles
 │   ├── lingo_desassembler.py les scripts Lingo, instruction par instruction
-│   ├── partition.py          la partition, image par image
-│   ├── images_extraire.py    images -> PNG
+│   ├── partition.py          la partition, image par image (et les boucles)
+│   ├── images_extraire.py    images -> PNG (et JPEG), textes enrichis dessinés -> PNG
 │   ├── sons_extraire.py      sons -> MP3 / WAV (et fichiers .swa)
 │   └── xmed_voir.py          détail d'un texte : polices, tailles, couleurs, espacement
 ├── 3_lecteur_shockwave/
@@ -43,11 +43,14 @@ Outils_Director/
 │   └── superposer.py         original en rouge, portage en vert : jaune = identique
 ├── 5_verifier_portage/
 │   └── capturer_page.py      mêmes actions et captures, mais sur le portage dans Chrome
-└── 6_modele_portage/
-    ├── index.htm             page de présentation (scène, plein écran, crédits, droits)
-    ├── autonome.html         page autonome
-    └── oeuvre.js             squelette commenté : texte espacé, fondus, deux pistes son,
-                              événements traités entre deux images
+├── 6_modele_portage/
+│   ├── index.htm             page de présentation (scène, plein écran, crédits, droits)
+│   ├── autonome.html         page autonome
+│   └── oeuvre.js             squelette commenté : texte espacé, fondus, deux pistes son,
+│                             événements traités entre deux images
+└── tests/
+    ├── test_outils.py        tests automatiques des décodeurs (données fabriquées)
+    └── verifier_corpus.py    bilan de l'analyse sur tout un dossier de films
 ```
 
 ---
@@ -89,7 +92,7 @@ Cette commande crée `analyse_film/` :
 | `lingo.txt`      | les scripts Lingo, reconstitués (lisibles)                     |
 | `lingo_brut.txt` | les mêmes, instruction par instruction (désassemblés)          |
 | `partition.txt`  | ce qui change à chaque image (+ `frames.json`)                 |
-| `images/`        | les images en PNG                                              |
+| `images/`        | les images en PNG (ou JPEG), et les textes enrichis dessinés   |
 | `sons/`          | les sons                                                       |
 
 Chaque outil peut aussi être relancé seul, par exemple :
@@ -198,6 +201,22 @@ Cela se lit ainsi :
 Les **repères** (`repères : [(104, 'TELE')]`) sont les noms des images utilisés par
 `go "TELE"`.
 
+Les **boucles** (film loops) sont de petites partitions rangées dans un membre. Elles
+sont décodées à la fin du fichier, de la même façon :
+
+```
+=== boucle : membre 82 de la distribution 1 (morceau 343) — 35 images, ...
+1 1:-1:83 cache (matte)@539,159 59x27 fg255 bg0
+2 1:-1:83 cache (matte)@526,159 59x27 fg255 bg0
+```
+
+La distribution `-1` veut dire « celle du film ». Les positions sont relatives : Director
+les décale pour que la boucle se place là où l'on a posé son sprite.
+
+Les films de **Director 5 et 6** ont une partition plus compacte (fiches de 24 octets au
+lieu de 48) : le programme s'en aperçoit tout seul et le signale (« format Director 5/6 »).
+Les couleurs des sprites y sont des numéros de palette.
+
 Une **transition** est un membre. Son « spec » (dans `membres.txt`) se lit
 `00 08 34 02 07d0`, c'est-à-dire morceau 8, type 0x34 et durée 0x7d0 = 2000 ms. Types
 rencontrés :
@@ -207,6 +226,29 @@ rencontrés :
 | 0x17 | dissolve pixels fast        |
 | 0x33 | dissolve pixels             |
 | 0x34 | dissolve bits               |
+
+### Les images
+
+`images.txt` liste ce que `images_extraire.py` a enregistré dans `images/` :
+
+```
+d1 m039 curseuretoile          15×13   16 bits  alignement (7, 6)  -> d1_m039_curseuretoile.png
+d1 m013 EPAN                  800×659   JPEG   alignement (400, 300)  -> d1_m013_EPAN.jpg  (JPEG + transparence -> d1_m013_EPAN.png)
+d1 m054                       722×25   texte enrichi dessiné     -> d1_m054_texte.png
+```
+
+- Les images « bitmap » (1, 2, 4, 8, 16 ou 32 bits) deviennent des PNG. En 8 bits et
+  moins, la palette est celle du Mac, ou celle d'un membre « palette » du film.
+- Les photos importées en JPEG (Director 8 et suivants) sont recopiées telles quelles,
+  sans perte ; si elles ont une transparence, un PNG est fabriqué en plus.
+- Les **textes enrichis** de Director 5 et 6 (type « texte enrichi (RTE) ») sont gardés
+  dans le fichier déjà dessinés, lissés, avec leurs couleurs : c'est exactement ce que
+  voyait le public. Plutôt que de chercher la police, on peut utiliser directement cette
+  image dans le portage.
+
+L'**alignement** est le point de l'image qui se pose sur les coordonnées du sprite. Si la
+partition dit `@164,-4` et que l'alignement est `(0, 0)`, le coin haut gauche de l'image
+est en (164, -4).
 
 ### Les textes en détail
 
@@ -378,13 +420,19 @@ les deux courbes.
 
 ## 6. Limites connues
 
+Le tableau de ce qui a été éprouvé, version par version, est dans le README (« Ce qui
+est lu »). En résumé :
+
+- Les films essayés vont de Director 6 à 11.5 (22 films). Director 4 et 5 n'ont pas pu
+  être essayés : la partition de Director 5 suit la même règle que celle de Director 6,
+  mais les fiches des membres de Director 4 ont une autre disposition.
 - `dcr_extraire.py` est éprouvé sur les `.dcr` (fichiers « afterburned »). La lecture des
   `.dir` / `.dxr` non compressés suit la documentation du format, mais aucun fichier de
   ce type n'a servi à la tester.
-- `partition.py` lit les partitions de Director 7 et suivants. Celles de Director 6 et
-  antérieurs ont une autre structure, non gérée.
-- `images_extraire.py` lit les images en 8 et 32 bits, et en 1 bit. Le 16 bits et les
-  palettes propres au film ne sont pas gérés : les couleurs seraient fausses.
+- `images_extraire.py` : les images en 2 et 4 bits, les palettes propres au film et la
+  palette « niveaux de gris » suivent le format connu, sans avoir été vues dans un vrai
+  film. Les autres palettes intégrées (Windows, arc-en-ciel, pastels…) ne sont pas
+  fournies : le programme le signale et prend la palette Mac.
 - `sons_extraire.py` lit les MP3 de Shockwave. La conversion des sons Mac non compressés
   en WAV suit le format publié, mais aucune de nos œuvres n'en contenait.
 - Les styles XMED sont décodés par observation (`xmed_voir.py`), sans le gras ni
