@@ -1,7 +1,9 @@
-# 7_moteur — jouer un film Director dans le navigateur
+# 7_moteur — ébauche automatique d'un film Director dans le navigateur
 
-Ce dossier transforme un film Director en une page web qui le **joue** : la partition, les
-acteurs, les sons, et les scripts Lingo traduits automatiquement en JavaScript.
+Ce dossier tire d'un film Director une **ébauche** de page web : la partition, les acteurs,
+les sons, et les scripts Lingo traduits automatiquement en JavaScript.
+
+> **Ce n'est pas un portage.** La page produite est une **ébauche automatique** : elle démarre le film, mais ne le reproduit pas à l'identique. Rythme, polices, encres, textes, sons et comportements peuvent différer de l'original, même quand la console ne signale rien. Un portage fidèle demande ensuite une comparaison capture contre capture avec le vrai lecteur, et des corrections œuvre par œuvre, comme pour les portages publiés sur reboot.
 
 ```bash
 python3 -I 7_moteur/exporter/construire.py  film.dcr  film_web
@@ -9,8 +11,9 @@ cd film_web && python3 -m http.server 8000
 # puis ouvrir http://localhost:8000/jouer.html   (jouer.html?debug : n° de l'image)
 ```
 
-C'est un **point de départ** pour un portage, pas un lecteur universel : sur les films essayés,
-beaucoup se jouent tels quels, d'autres demandent des retouches (voir « Ce qui reste à la main »).
+C'est un **point de départ** pour un portage, pas un lecteur fidèle. Sur les films essayés, la
+plupart démarrent sans erreur ; aucun n'a encore été vérifié comme identique à l'original
+(voir « Ce qui reste à la main » et « Vérifier »).
 
 ## Contenu
 
@@ -84,4 +87,5 @@ Autres limites connues :
 Comparez avec le vrai lecteur (dossiers 3 à 5) : mêmes captures, aux mêmes instants. Le moteur
 a été d'abord écrit pour « La colonie » d'Alexandre Gherban et « Carte du tendre » de Philippe
 Castellin, et réglé sur les vrais lecteurs (Wine, VirtualBox) ; il a ensuite été rendu générique et
-essayé sur 59 films (voir le README).
+essayé sur 59 films (voir le README). « Essayé » veut dire : exporté et démarré sans erreur, pas
+comparé à l'original.

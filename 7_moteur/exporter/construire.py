@@ -10,7 +10,7 @@ Si le film utilise des distributions externes (.cst, .cxt, .cct), posez-les à c
 elles sont exportées en même temps.
 
 On obtient dans dossier_sortie :
-    jouer.html            la page qui joue le film (ouvrir avec un petit serveur web, voir plus bas)
+    jouer.html            la page de l'ébauche (pas un portage à l'identique) (ouvrir avec un petit serveur web, voir plus bas)
     moteur/               le moteur JavaScript (copié depuis 7_moteur/moteur)
     data/<film>.js        le film : scène, distributions, partition, repères, scripts traduits
     data/cast_<nom>.js    chaque distribution externe

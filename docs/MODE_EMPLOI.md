@@ -6,7 +6,7 @@ Castellin, Alexandre Gherban et Tibor Papp. Tous ces portages suivent la même m
 1. **ouvrir** le fichier `.dcr` et en sortir les morceaux ;
 2. **comprendre** ce que fait le film : sa distribution, ses scripts Lingo et sa partition ;
 3. **regarder tourner** l'original dans le vrai lecteur Shockwave et le mesurer ;
-4. **réécrire** l'œuvre en JavaScript, en la faisant d'abord jouer par le moteur (section 6) ;
+4. **réécrire** l'œuvre en JavaScript, éventuellement à partir de l'ébauche du moteur (section 6) ;
 5. **comparer** le portage à l'original, capture contre capture, puis corriger.
 
 Les programmes sont écrits en Python 3, sauf l'hôte du lecteur (en C) et le modèle de
@@ -49,7 +49,7 @@ Outils_Director/
 │   └── oeuvre.js             squelette commenté : texte espacé, fondus, deux pistes son,
 │                             événements traités entre deux images
 ├── 7_moteur/
-│   ├── exporter/construire.py   fait du film une page web qui le joue
+│   ├── exporter/construire.py   tire du film une ébauche de page web
 │   ├── moteur/               le moteur JavaScript (partition, acteurs, rendu, sons, Lingo)
 │   └── modele/jouer.html     la page produite
 └── tests/
@@ -434,9 +434,11 @@ les deux courbes.
 
 ---
 
-## 6. Faire jouer le film par le moteur
+## 6. Tirer une ébauche du film avec le moteur
 
-Plutôt que de tout réécrire, on peut d'abord faire jouer le film tel quel :
+> **Ce n'est pas un portage.** La page produite est une **ébauche automatique** : elle démarre le film, mais ne le reproduit pas à l'identique. Rythme, polices, encres, textes, sons et comportements peuvent différer de l'original, même quand la console ne signale rien. Un portage fidèle demande ensuite une comparaison capture contre capture avec le vrai lecteur, et des corrections œuvre par œuvre, comme pour les portages publiés sur reboot.
+
+Plutôt que de partir de rien, on peut d'abord tirer du film une ébauche automatique :
 
 ```
 python3 -I 7_moteur/exporter/construire.py  film.dcr  film_web
@@ -448,18 +450,18 @@ Les distributions externes (`.cst`, `.cxt`) doivent être posées à côté du f
 
 Le programme reprend la scène, la partition, tous les acteurs (images, textes avec leurs vraies
 polices, formes, sons) et **traduit les scripts Lingo en JavaScript**. Le moteur, dans
-`film_web/moteur/`, les fait vivre comme Director : messages `prepareMovie`, `beginSprite`,
+`film_web/moteur/`, imite ce que fait Director : messages `prepareMovie`, `beginSprite`,
 `exitFrame`..., souris, clavier, encres, fondus, traînées, minuteries.
 
 **Lire la console du navigateur (F12).** Le moteur y signale, une fois chacune, les choses
 qu'il ne sait pas faire : `gestionnaire inconnu : xxx`, `the xxx non géré`... C'est la liste
-de ce qui reste à reprendre. Sur nos 59 films, 51 se lancent sans aucun message ; les
+de ce qui reste à reprendre. Sur nos 59 films, 51 démarrent sans aucun message ; les
 autres appellent des vidéos (QuickTime, Flash), des fichiers externes absents ou des adresses
 Internet disparues.
 
 **Comparer** ensuite avec le vrai lecteur, comme pour un portage écrit à la main
-(sections 3 et 5) : un film qui se lance sans message peut encore différer de l'original
-(rythme, couleurs d'une encre, texte mal coupé).
+(sections 3 et 5). C'est indispensable : un film qui démarre sans message diffère presque
+toujours de l'original (rythme, polices, couleurs d'une encre, texte mal coupé, sons).
 
 Puis, au choix :
 

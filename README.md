@@ -11,10 +11,10 @@ La méthode tient en cinq étapes :
 1. **Ouvrir** le `.dcr` et en extraire les ressources : textes, images, sons, scripts, partition.
 2. **Comprendre** le film : la distribution, les scripts Lingo reconstitués sous une forme lisible et la partition image par image.
 3. **Regarder tourner l'original** dans le vrai lecteur Shockwave, sous Wine, en le pilotant et en prenant des captures.
-4. **Réécrire** l'œuvre en JavaScript : soit en la faisant jouer par le **moteur** fourni (la partition, les acteurs et les scripts traduits automatiquement), puis en complétant ce qui manque ; soit à la main, en partant du modèle fourni.
+4. **Réécrire** l'œuvre en JavaScript : soit en partant de l'**ébauche automatique** du moteur fourni (la partition, les acteurs et les scripts traduits automatiquement), qu'il faut ensuite comparer à l'original et corriger ; soit à la main, en partant du modèle fourni.
 5. **Comparer** le portage à l'original, capture contre capture, et corriger jusqu'à ce qu'ils coïncident.
 
-> Le moteur (`7_moteur`) fait jouer le film dans le navigateur, scripts Lingo traduits en JavaScript : c'est un **point de départ** pour un portage, à vérifier et à compléter. Pour un lecteur Shockwave complet en WebAssembly, voir aussi [DirPlayer](https://github.com/igorlira/dirplayer-rs).
+> Le moteur (`7_moteur`) produit une **ébauche** du film dans le navigateur, scripts Lingo traduits en JavaScript. Ce n'est **pas un portage à l'identique** : rythme, polices, encres et comportements peuvent différer de l'original, même sans message d'erreur. C'est un point de départ, à comparer au vrai lecteur et à corriger œuvre par œuvre. Pour un lecteur Shockwave complet en WebAssembly, voir aussi [DirPlayer](https://github.com/igorlira/dirplayer-rs).
 
 ---
 
@@ -49,7 +49,7 @@ tempo      : 19 images par seconde
 version    : 0x782 -> Director 11.5
 ```
 
-Pour faire jouer le film dans le navigateur :
+Pour en tirer une ébauche qui démarre dans le navigateur :
 
 ```bash
 python3 -I 7_moteur/exporter/construire.py  film.dcr  film_web
@@ -70,7 +70,7 @@ Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la f
 | [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
 | [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |
 | [`6_modele_portage/`](6_modele_portage) | squelette commenté d'un portage : pages HTML et `oeuvre.js` (texte espacé, fondus en pixels, deux pistes son, événements à la manière de Director) |
-| [`7_moteur/`](7_moteur) | `exporter/construire.py` : fait du film une page web qui le joue ; `moteur/` : le moteur JavaScript (partition, acteurs, encres, sons, Lingo traduit) ; voir son [LISEZMOI](7_moteur/LISEZMOI.md) |
+| [`7_moteur/`](7_moteur) | `exporter/construire.py` : tire du film une ébauche de page web (pas un portage à l'identique) ; `moteur/` : le moteur JavaScript (partition, acteurs, encres, sons, Lingo traduit) ; voir son [LISEZMOI](7_moteur/LISEZMOI.md) |
 | [`tests/`](tests) | `test_outils.py` (tests automatiques), `verifier_corpus.py` (bilan sur un dossier de films) |
 
 Chaque programme commence par une longue explication du format qu'il lit. Lancé sans argument, il l'affiche.
@@ -105,7 +105,7 @@ aucun laissé sans reconstitution, 305 images et textes dessinés, 374 sons, auc
 | **Textes** | champs, textes (XMED : police, taille, gras, italique, couleur, espacement, alignement), textes enrichis de Director 6 et leur image | souligné |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
-| **Lecture dans le navigateur** (7_moteur) | 59 films exportés et lancés ; 51 sans aucun message du moteur ; les autres utilisent des vidéos, des fichiers externes ou des adresses Internet disparues | — |
+| **Ébauche dans le navigateur** (7_moteur) | 59 films exportés ; 51 démarrent sans message d'erreur (les autres utilisent des vidéos, des fichiers externes ou des adresses Internet disparues) ; rendu **non comparé** à l'original | — |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions, polices intégrées (signalées) | — |
 
 Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac
@@ -152,6 +152,6 @@ score frame by frame, and the bitmaps, JPEGs, pre-rendered rich texts and sounds
 tools run the original Shockwave plugin under Wine to capture and time it, measure fonts
 and colours on screenshots, and compare the port with the original.
 
-Tested on 60 files from Director 6 to 11.5. A JavaScript engine (7_moteur) can also play an exported movie in the browser, with its Lingo scripts translated automatically, as a starting point for a port. Documentation and code comments are in
+Tested on 60 files from Director 6 to 11.5. A JavaScript engine (7_moteur) builds an automatic draft of a movie in the browser, with its Lingo scripts translated automatically. It is not a faithful port: it is a starting point, to be compared with the original player and corrected work by work. Documentation and code comments are in
 French. Issues and contributions are welcome, in English or French.
 

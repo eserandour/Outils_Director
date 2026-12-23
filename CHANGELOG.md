@@ -26,8 +26,9 @@
 
 **Le moteur (7_moteur)**
 
-- `7_moteur/exporter/construire.py` fait d'un film une page web qui le **joue** : partition,
+- `7_moteur/exporter/construire.py` tire d'un film une **ébauche** de page web : partition,
   acteurs, encres, fondus, sons, et scripts Lingo **traduits automatiquement en JavaScript**.
+  Ce n'est pas un portage à l'identique : le rendu reste à comparer à l'original.
 - Le moteur vient des portages de « La colonie » et de « Carte du tendre », rendu générique :
   polices libres par famille, minuteries `timeout`, `getNetText`, `delay`, `marker`,
   préférences, visibilité des pistes gardée comme dans Director.
@@ -35,7 +36,7 @@
   comportement qui citent un acteur (`member 27 of castLib 1`), `findPos` sur une liste simple,
   `textFont` / `textSize` / `textStyle`, `getStreamStatus`, `gotoNetMovie`, les deux écritures
   de `timeout().new(...)`, photos de plus de 65 536 couleurs.
-- Essayé sur 59 films : 51 se lancent sans aucun message du moteur.
+- Essayé sur 59 films : 51 démarrent sans message d'erreur (rendu non comparé à l'original).
 
 **Lingo lisible**
 
