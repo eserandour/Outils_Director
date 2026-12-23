@@ -1,5 +1,7 @@
 # Analyse et mesure
 numpy
 pillow
+# Moteur (7_moteur) : dessins des lettres tirés des polices libres ; ffmpeg doit aussi être installé
+fonttools
 # Vérification du portage dans un navigateur (facultatif)
 playwright

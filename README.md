@@ -11,11 +11,10 @@ La méthode tient en cinq étapes :
 1. **Ouvrir** le `.dcr` et en extraire les ressources : textes, images, sons, scripts, partition.
 2. **Comprendre** le film : la distribution, les scripts Lingo reconstitués sous une forme lisible et la partition image par image.
 3. **Regarder tourner l'original** dans le vrai lecteur Shockwave, sous Wine, en le pilotant et en prenant des captures.
-4. **Réécrire** l'œuvre en JavaScript, en partant du modèle fourni.
+4. **Réécrire** l'œuvre en JavaScript : soit en la faisant jouer par le **moteur** fourni (la partition, les acteurs et les scripts traduits automatiquement), puis en complétant ce qui manque ; soit à la main, en partant du modèle fourni.
 5. **Comparer** le portage à l'original, capture contre capture, et corriger jusqu'à ce qu'ils coïncident.
 
-> Ces outils ne **jouent** pas un `.dcr` : ils aident à le reprogrammer.
-> Pour essayer de lire un film directement dans un navigateur, voir [DirPlayer](https://github.com/igorlira/dirplayer-rs).
+> Le moteur (`7_moteur`) fait jouer le film dans le navigateur, scripts Lingo traduits en JavaScript : c'est un **point de départ** pour un portage, à vérifier et à compléter. Pour un lecteur Shockwave complet en WebAssembly, voir aussi [DirPlayer](https://github.com/igorlira/dirplayer-rs).
 
 ---
 
@@ -50,6 +49,13 @@ tempo      : 19 images par seconde
 version    : 0x782 -> Director 11.5
 ```
 
+Pour faire jouer le film dans le navigateur :
+
+```bash
+python3 -I 7_moteur/exporter/construire.py  film.dcr  film_web
+cd film_web && python3 -m http.server 8000      # puis http://localhost:8000/jouer.html
+```
+
 Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la façon de lire chaque fichier, se trouve dans **[docs/MODE_EMPLOI.md](docs/MODE_EMPLOI.md)**.
 
 ---
@@ -64,6 +70,7 @@ Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la f
 | [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
 | [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |
 | [`6_modele_portage/`](6_modele_portage) | squelette commenté d'un portage : pages HTML et `oeuvre.js` (texte espacé, fondus en pixels, deux pistes son, événements à la manière de Director) |
+| [`7_moteur/`](7_moteur) | `exporter/construire.py` : fait du film une page web qui le joue ; `moteur/` : le moteur JavaScript (partition, acteurs, encres, sons, Lingo traduit) ; voir son [LISEZMOI](7_moteur/LISEZMOI.md) |
 | [`tests/`](tests) | `test_outils.py` (tests automatiques), `verifier_corpus.py` (bilan sur un dossier de films) |
 
 Chaque programme commence par une longue explication du format qu'il lit. Lancé sans argument, il l'affiche.
@@ -76,6 +83,7 @@ Chaque programme commence par une longue explication du format qu'il lit. Lancé
 - **Lecteur d'origine** (dossier 3) : Linux avec Wine (32 bits), Xvfb, xdotool, ImageMagick et mingw. Le script `3_lecteur_shockwave/installer.sh` installe tout.
   - **L'installeur Shockwave (Adobe, version 11.5 ou 12 « Full ») n'est pas fourni** : c'est un logiciel propriétaire, à vous procurer.
 - **Vérification** (dossier 5) : `playwright`, et Chromium ou Chrome.
+- **Moteur** (dossier 7) : `fonttools`, `ffmpeg`, et les polices libres Liberation et DejaVu (`fonts-liberation`, `fonts-dejavu`).
 
 Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul dans un dossier vide, et lancez Python avec `-I`, comme dans les exemples.
 
@@ -96,6 +104,7 @@ reconstitution, 255 images et textes dessinés, 367 sons, aucune étape en éche
 | **Textes** | champs, textes (XMED : police, taille, gras, italique, couleur, espacement, alignement), textes enrichis de Director 6 et leur image | souligné |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
+| **Lecture dans le navigateur** (7_moteur) | 49 films exportés et lancés ; 44 sans aucun message du moteur ; les autres utilisent des vidéos ou des adresses Internet disparues | — |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions, polices intégrées (signalées) | — |
 
 Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac
@@ -142,6 +151,6 @@ score frame by frame, and the bitmaps, JPEGs, pre-rendered rich texts and sounds
 tools run the original Shockwave plugin under Wine to capture and time it, measure fonts
 and colours on screenshots, and compare the port with the original.
 
-Tested on 22 movies from Director 6 to 11.5. Documentation and code comments are in
+Tested on 50 files from Director 6 to 11.5. A JavaScript engine (7_moteur) can also play an exported movie in the browser, with its Lingo scripts translated automatically, as a starting point for a port. Documentation and code comments are in
 French. Issues and contributions are welcome, in English or French.
 

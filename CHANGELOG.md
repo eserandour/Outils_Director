@@ -23,6 +23,15 @@
 - `membres.txt` décrit aussi les **formes** (rectangle, ovale, ligne, couleurs, trait) et
   les **boutons**.
 
+**Le moteur (7_moteur)**
+
+- `7_moteur/exporter/construire.py` fait d'un film une page web qui le **joue** : partition,
+  acteurs, encres, fondus, sons, et scripts Lingo **traduits automatiquement en JavaScript**.
+- Le moteur vient des portages de « La colonie » et de « Carte du tendre », rendu générique :
+  polices libres par famille, minuteries `timeout`, `getNetText`, `delay`, `marker`,
+  préférences, visibilité des pistes gardée comme dans Director.
+- Essayé sur 49 films : 44 se lancent sans aucun message du moteur.
+
 **Lingo lisible**
 
 - Nouveau `lingo_decompiler.py` : les scripts reconstitués (`if`, `repeat`, `case`…),

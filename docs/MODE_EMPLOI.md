@@ -6,7 +6,7 @@ Castellin, Alexandre Gherban et Tibor Papp. Tous ces portages suivent la même m
 1. **ouvrir** le fichier `.dcr` et en sortir les morceaux ;
 2. **comprendre** ce que fait le film : sa distribution, ses scripts Lingo et sa partition ;
 3. **regarder tourner** l'original dans le vrai lecteur Shockwave et le mesurer ;
-4. **réécrire** l'œuvre en JavaScript ;
+4. **réécrire** l'œuvre en JavaScript, en la faisant d'abord jouer par le moteur (section 6) ;
 5. **comparer** le portage à l'original, capture contre capture, puis corriger.
 
 Les programmes sont écrits en Python 3, sauf l'hôte du lecteur (en C) et le modèle de
@@ -48,6 +48,10 @@ Outils_Director/
 │   ├── autonome.html         page autonome
 │   └── oeuvre.js             squelette commenté : texte espacé, fondus, deux pistes son,
 │                             événements traités entre deux images
+├── 7_moteur/
+│   ├── exporter/construire.py   fait du film une page web qui le joue
+│   ├── moteur/               le moteur JavaScript (partition, acteurs, rendu, sons, Lingo)
+│   └── modele/jouer.html     la page produite
 └── tests/
     ├── test_outils.py        tests automatiques des décodeurs (données fabriquées)
     └── verifier_corpus.py    bilan de l'analyse sur tout un dossier de films
@@ -430,7 +434,42 @@ les deux courbes.
 
 ---
 
-## 6. Limites connues
+## 6. Faire jouer le film par le moteur
+
+Plutôt que de tout réécrire, on peut d'abord faire jouer le film tel quel :
+
+```
+python3 -I 7_moteur/exporter/construire.py  film.dcr  film_web
+cd film_web && python3 -m http.server 8000
+```
+
+puis ouvrir `http://localhost:8000/jouer.html` (`jouer.html?debug` affiche le n° de l'image).
+Les distributions externes (`.cst`, `.cxt`) doivent être posées à côté du film.
+
+Le programme reprend la scène, la partition, tous les acteurs (images, textes avec leurs vraies
+polices, formes, sons) et **traduit les scripts Lingo en JavaScript**. Le moteur, dans
+`film_web/moteur/`, les fait vivre comme Director : messages `prepareMovie`, `beginSprite`,
+`exitFrame`..., souris, clavier, encres, fondus, traînées, minuteries.
+
+**Lire la console du navigateur (F12).** Le moteur y signale, une fois chacune, les choses
+qu'il ne sait pas faire : `gestionnaire inconnu : xxx`, `the xxx non géré`... C'est la liste
+de ce qui reste à reprendre. Sur nos 49 films, 44 se lancent sans aucun message ; les
+autres appellent des vidéos (QuickTime, Flash) ou des adresses Internet disparues.
+
+**Comparer** ensuite avec le vrai lecteur, comme pour un portage écrit à la main
+(sections 3 et 5) : un film qui se lance sans message peut encore différer de l'original
+(rythme, couleurs d'une encre, texte mal coupé).
+
+Puis, au choix :
+
+- garder le moteur, et le compléter là où il le faut (le détail est dans
+  `7_moteur/LISEZMOI.md`) ; la page `jouer.html` se reprend dans votre gabarit ;
+- ou s'en servir comme référence pour une réécriture à la main (section 4), plus légère et
+  plus facile à régler finement.
+
+---
+
+## 7. Limites connues
 
 Le tableau de ce qui a été éprouvé, version par version, est dans le README (« Ce qui
 est lu »). En résumé :

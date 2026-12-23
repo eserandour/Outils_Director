@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>%FILM%</title>
+<!--
+  jouer.html — joue le film %FILM% avec le moteur (fabriqué par 7_moteur/exporter/construire.py).
+  À ouvrir par un petit serveur web :  python3 -m http.server 8000  puis http://localhost:8000/jouer.html
+  jouer.html?debug affiche le n° de l'image en cours ; les messages du moteur (Lingo non traduit,
+  propriété inconnue...) sont dans la console du navigateur (F12).
+  Pour la page définitive, reprenez ce que vous voulez de ce modèle dans votre propre gabarit.
+-->
+<style>
+  body { background: #222; color: #ccc; font: 13px sans-serif; margin: 20px; }
+  #scene { position: relative; width: %LARGEUR%px; max-width: 100%; aspect-ratio: %LARGEUR% / %HAUTEUR%; margin: 0 auto; background: #000; overflow: hidden; }
+  #scene canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; user-select: none; }
+  #start { position: absolute; z-index: 10; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  #info { text-align: center; margin-top: 6px; font: 12px monospace; min-height: 1em; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="ecran" width="%LARGEUR%" height="%HAUTEUR%"></canvas>
+  <button id="start">Démarrer + Activer le son</button>
+</div>
+<div id="info"></div>
+
+<script src="moteur/lingo.js"></script>
+<script src="moteur/raster.js"></script>
+<script src="data/glyphes.js"></script>
+<script src="moteur/membres.js"></script>
+<script src="moteur/image.js"></script>
+<script src="moteur/son.js"></script>
+<script src="moteur/lecteur.js"></script>
+<script src="moteur/charge.js"></script>
+<script>
+(function () {
+  const FILM = '%FILM%';
+  const P = LOOP.player, canvas = document.getElementById('ecran'), info = document.getElementById('info');
+  const debug = new URLSearchParams(location.search).has('debug');
+
+  LOOP.manifest = [FILM];               // films que « go to movie » peut ouvrir
+  LOOP.extCasts = %EXTERNES%;           // distributions externes (data/cast_<nom>.js)
+  LOOP.MAX_FPS = 60;                    // tempo 999 (« aussi vite que possible ») : 60 images/s au plus
+  LOOP.escapeQuits = false;             // dans une page web, Échap ne quitte pas
+
+  // ce que le moteur demande à la page : alertes, liens, impression
+  LOOP.ui = {
+    alert(m) { window.alert(String(m).replace(/\r/g, '\n')); return Promise.resolve(); },
+    openUrl(u) { window.open(u, '_blank', 'noopener'); },
+    printImages() {},
+  };
+  P.onQuit = function () { info.textContent = 'fin (quit / halt)'; };
+
+  const chargement = LOOP.ensureMovie(FILM);
+  chargement.catch(e => { info.textContent = String(e); console.error(e); });
+  if (debug) setInterval(() => { if (P.movie) info.textContent = 'image ' + P.frame; }, 200);
+
+  document.getElementById('start').onclick = async function () {
+    this.remove();
+    await LOOP.audio.ctx().resume();      // le navigateur n'autorise le son qu'après un clic
+    await chargement;
+    await LOOP.loadFonts();
+    P.start(canvas, FILM);
+  };
+})();
+</script>
+</body>
+</html>
