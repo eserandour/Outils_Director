@@ -55,6 +55,13 @@ def pixdata(w, h, rgba):
     import base64
     cols, idx = {}, bytearray()
     px = [bytes(rgba[i:i + 4]) for i in range(0, w * h * 4, 4)]
+    # une photo peut avoir plus de 65 536 couleurs : on arrondit alors les composantes (en gardant
+    # 7, puis 6 bits...) jusqu'à tenir dans les indices sur 2 octets ; l'écart reste invisible
+    bits = 8
+    while len(set(px)) > 65536 and bits > 4:
+        bits -= 1
+        m = (0xFF << (8 - bits)) & 0xFF
+        px = [bytes((c[0] & m, c[1] & m, c[2] & m, c[3])) for c in px]
     for c in px:
         if c not in cols:
             cols[c] = len(cols)

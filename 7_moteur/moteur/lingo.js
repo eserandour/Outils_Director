@@ -318,7 +318,10 @@
       case 'deleteprop':
         if (l instanceof PList) { const p = l.find(a[0]); if (p >= 0) { l.keys.splice(p, 1); l.vals.splice(p, 1); } }
         return VOID;
-      case 'findpos': return l instanceof PList ? (l.find(a[0]) + 1 || VOID) : VOID;
+      // findPos sur une liste simple : Director rend la position de la valeur, comme getPos
+      case 'findpos': if (l instanceof PList) return l.find(a[0]) + 1 || VOID;
+        if (l instanceof LList) { for (let i = 0; i < l.items.length; i++) if (eqb(l.items[i], a[0])) return i + 1; return 0; }
+        return VOID;
       case 'duplicate': return dup(l);
       case 'max': return (l.items || l.vals).reduce((m, x) => (m === VOID || cmp(x, m) > 0 ? x : m), VOID);
       case 'min': return (l.items || l.vals).reduce((m, x) => (m === VOID || cmp(x, m) < 0 ? x : m), VOID);
@@ -355,6 +358,14 @@
       if (c === '#') {
         p++; const m = /^[A-Za-z_0-9À-ɏ]*/.exec(s.slice(p))[0]; p += m.length; return S(m);
       }
+      // acteur ou sprite écrits en clair : « (member 27 of castLib 1) », « member 3 », « (sprite 4) »
+      const ref = /^\(?\s*(member|sprite)\s+(\d+)(?:\s+of\s+castlib\s+(\d+))?\s*\)?/i.exec(s.slice(p));
+      if (ref) {
+        p += ref[0].length;
+        if (ref[1].toLowerCase() === 'sprite') return LOOP.literalSprite ? LOOP.literalSprite(+ref[2]) : VOID;
+        return LOOP.literalMember ? LOOP.literalMember(+ref[2], ref[3] ? +ref[3] : 1) : VOID;
+      }
+      if (c === '(') { p++; const v = val(); ws(); if (s[p] === ')') p++; return v; }
       const m = /^[-+]?\d+(\.\d+)?(e[-+]?\d+)?/i.exec(s.slice(p));
       if (m) { p += m[0].length; return m[1] || m[2] ? F(parseFloat(m[0])) : parseInt(m[0], 10); }
       const w = /^[A-Za-z_]+/.exec(s.slice(p));
@@ -386,6 +397,7 @@
   // ---------------------------------------------------------------- journal
   const seen = new Set();
   function warn(msg) {
+    if (LOOP._silence) return;
     if (seen.has(msg)) return;
     seen.add(msg);
     if (seen.size < 300) console.warn('[moteur]', msg);

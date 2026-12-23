@@ -258,6 +258,9 @@
     return libs.find(c => c.name.toLowerCase() === k) || null;
   }
 
+  // acteurs et sprites lus dans les paramètres des comportements (lingo.js, parseLiteral)
+  LOOP.literalMember = (n, lib) => memberRef(n, lib) || VOID;
+  LOOP.literalSprite = n => new SpriteRef(n);
   function memberRef(a, b) {
     if (a instanceof MemberRef) return a;
     if (a instanceof LOOP.Member) return new MemberRef(a.cast, a.num);
@@ -297,13 +300,17 @@
     inst.p.spritenum = spriteNum;
     const gpdl = sc.handlers.getpropertydescriptionlist;
     if (gpdl) {
+      // valeurs par défaut des paramètres du comportement ; ce gestionnaire, écrit pour
+      // l'éditeur de Director, n'est pas fait pour tourner dans le film : on tait ses erreurs
+      LOOP._silence = true;
       try {
         const pl = gpdl(inst, [inst]);
         if (pl instanceof PList) for (let i = 0; i < pl.keys.length; i++) {
           const d = pl.vals[i];
           if (d instanceof PList) { const j = d.find(S('default')); if (j >= 0) inst.p[pl.keys[i].key] = dup(d.vals[j]); }
         }
-      } catch (e) { console.error(e); }
+      } catch (e) { }
+      LOOP._silence = false;
     }
     if (init) {
       const v = parseLiteral(init);
@@ -1301,6 +1308,13 @@
 
   const BUILTIN = {
     getnettext(a) { return netOp(str(a[0]), true); },
+    getstreamstatus(a) {
+      return new PList([S('URL'), S('state'), S('bytesSoFar'), S('bytesTotal'), S('error')], [str(a[0]), 'Complete', 0, 0, 'OK']);
+    },
+    externalparamcount() { return 0; },
+    externalparamvalue() { return VOID; },
+    externalparamname() { return VOID; },
+    gotonetmovie(a) { const n = str(a[0]).replace(/^.*[\/\\]/, '').replace(/\.\w+$/, ''); go(1, n); return VOID; },
     // préférences (setPref / getPref) : gardées dans le navigateur
     setpref(a) { try { W.localStorage.setItem('pref:' + str(a[0]), str(a[1])); } catch (e) { } return VOID; },
     getpref(a) { try { const v = W.localStorage.getItem('pref:' + str(a[0])); return v === null ? VOID : v; } catch (e) { return VOID; } },
@@ -1681,7 +1695,10 @@
       if (p === 'drawrect') return new LRect(0, 0, SW, SH);
     }
     if (o instanceof LOOP.audio.Channel) return o.getProp(p);
-    if (typeof o === 'string') { if (p === 'length') return o.length; }
+    if (typeof o === 'string') {
+      if (p === 'length') return o.length;
+      if (p === 'marker') { const f = P.movie.labels[o.toLowerCase()]; return f === undefined ? 0 : f; }  // "repère".marker
+    }
     if (o instanceof LList) { if (p === 'count') return o.items.length; }
     if (o instanceof PList) { if (p === 'count') return o.keys.length; const i = o.find(S(p)); if (i >= 0) return o.vals[i]; }
     if (o instanceof CastLib) { if (p === 'name') return o.name; if (p === 'number') return o.index; }
@@ -1708,6 +1725,9 @@
     if (o instanceof TopObj && BUILTIN[name]) return BUILTIN[name](args, ctx);
     if (o instanceof Timeout) {
       if (name === 'new') {
+        // deux écritures : timeout("nom").new(période, #gestionnaire, cible)
+        //             et timeout().new("nom", période, #gestionnaire, cible)
+        if (typeof args[0] === 'string' && args.length >= 3) { o = TIMEOUTS.get(args[0]) || new Timeout(args[0]); args = args.slice(1); }
         o.period = intOf(args[0]); o.handler = args[1] instanceof Sym ? args[1].key : String(args[1]).toLowerCase();
         o.target = args.length > 2 ? args[2] : VOID; o.alive = true; o.next = performance.now() + o.period;
         TIMEOUTS.set(o.name, o); return o;

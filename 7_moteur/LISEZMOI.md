@@ -84,4 +84,4 @@ Autres limites connues :
 Comparez avec le vrai lecteur (dossiers 3 à 5) : mêmes captures, aux mêmes instants. Le moteur
 a été d'abord écrit pour « La colonie » d'Alexandre Gherban et « Carte du tendre » de Philippe
 Castellin, et réglé sur les vrais lecteurs (Wine, VirtualBox) ; il a ensuite été rendu générique et
-essayé sur 49 films (voir le README).
+essayé sur 59 films (voir le README).

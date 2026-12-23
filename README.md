@@ -91,10 +91,11 @@ Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul
 
 ## Ce qui est lu
 
-Les outils ont été éprouvés sur 50 fichiers, de Director 6 à 11.5 : des `.dcr`, un fichier de
-travail `.dir` (« Orion » de Tibor Papp) et les 26 `.dxr` et la distribution `.cxt` de
-« La colonie » d'Alexandre Gherban. Au total : 1 692 handlers Lingo, aucun laissé sans
-reconstitution, 255 images et textes dessinés, 367 sons, aucune étape en échec. Pour faire le même bilan sur vos films : `tests/verifier_corpus.py`.
+Les outils ont été éprouvés sur 60 fichiers, de Director 6 à 11.5 : 32 `.dcr` de Philippe
+Castellin, un fichier de travail `.dir` (« Orion » de Tibor Papp) et les 26 `.dxr` et la
+distribution `.cxt` de « La colonie » d'Alexandre Gherban. Au total : 2 193 handlers Lingo,
+aucun laissé sans reconstitution, 305 images et textes dessinés, 374 sons, aucune étape en
+échec. Pour faire le même bilan sur vos films : `tests/verifier_corpus.py`.
 
 | | éprouvé sur de vrais films | lu d'après le format, jamais vu dans un film |
 |---|---|---|
@@ -104,7 +105,7 @@ reconstitution, 255 images et textes dessinés, 367 sons, aucune étape en éche
 | **Textes** | champs, textes (XMED : police, taille, gras, italique, couleur, espacement, alignement), textes enrichis de Director 6 et leur image | souligné |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
-| **Lecture dans le navigateur** (7_moteur) | 49 films exportés et lancés ; 44 sans aucun message du moteur ; les autres utilisent des vidéos ou des adresses Internet disparues | — |
+| **Lecture dans le navigateur** (7_moteur) | 59 films exportés et lancés ; 51 sans aucun message du moteur ; les autres utilisent des vidéos, des fichiers externes ou des adresses Internet disparues | — |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions, polices intégrées (signalées) | — |
 
 Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac
@@ -151,6 +152,6 @@ score frame by frame, and the bitmaps, JPEGs, pre-rendered rich texts and sounds
 tools run the original Shockwave plugin under Wine to capture and time it, measure fonts
 and colours on screenshots, and compare the port with the original.
 
-Tested on 50 files from Director 6 to 11.5. A JavaScript engine (7_moteur) can also play an exported movie in the browser, with its Lingo scripts translated automatically, as a starting point for a port. Documentation and code comments are in
+Tested on 60 files from Director 6 to 11.5. A JavaScript engine (7_moteur) can also play an exported movie in the browser, with its Lingo scripts translated automatically, as a starting point for a port. Documentation and code comments are in
 French. Issues and contributions are welcome, in English or French.
 

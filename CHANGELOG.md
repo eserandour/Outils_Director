@@ -10,6 +10,7 @@
   `partition.txt`.
 - Images **JPEG** (Director 8 et +) recopiées sans perte, avec leur **transparence** dans
   un PNG à part.
+  Elles sont reprises aussi quand le fichier annonce des pixels bruts qu'il ne contient pas.
 - Images **16 bits** ; images 2 et 4 bits et **palettes** propres au film (d'après le
   format).
 - **Textes enrichis** de Director 5-6 : leur texte dans `membres.txt`, et leur image déjà
@@ -30,7 +31,11 @@
 - Le moteur vient des portages de « La colonie » et de « Carte du tendre », rendu générique :
   polices libres par famille, minuteries `timeout`, `getNetText`, `delay`, `marker`,
   préférences, visibilité des pistes gardée comme dans Director.
-- Essayé sur 49 films : 44 se lancent sans aucun message du moteur.
+- Ajouts venus d'un lot de 10 nouveaux films de Philippe Castellin : paramètres de
+  comportement qui citent un acteur (`member 27 of castLib 1`), `findPos` sur une liste simple,
+  `textFont` / `textSize` / `textStyle`, `getStreamStatus`, `gotoNetMovie`, les deux écritures
+  de `timeout().new(...)`, photos de plus de 65 536 couleurs.
+- Essayé sur 59 films : 51 se lancent sans aucun message du moteur.
 
 **Lingo lisible**
 

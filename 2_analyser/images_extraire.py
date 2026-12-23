@@ -202,7 +202,9 @@ def main():
                 print('d%d m%03d %-20s %4d×%-4d texte enrichi dessiné     -> %s'
                       % (nd, m, nom, im.width, im.height, os.path.basename(f)))
                 continue
-            jpeg = lire(X, morceaux['ediM'], 'ediM') if 'ediM' in morceaux and 'BITD' not in morceaux else None
+            # photo gardée en JPEG : morceau ediM ; un BITD peut être annoncé sans être dans le fichier
+            sans_pixels = 'BITD' not in morceaux or lire(X, morceaux['BITD'], 'BITD') is None
+            jpeg = lire(X, morceaux['ediM'], 'ediM') if 'ediM' in morceaux and sans_pixels else None
             if jpeg and jpeg[:2] == b'\xff\xd8':
                 t, nom, spec, _ = fiche(X, cast)
                 if t != 1:

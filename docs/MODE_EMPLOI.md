@@ -453,8 +453,9 @@ polices, formes, sons) et **traduit les scripts Lingo en JavaScript**. Le moteur
 
 **Lire la console du navigateur (F12).** Le moteur y signale, une fois chacune, les choses
 qu'il ne sait pas faire : `gestionnaire inconnu : xxx`, `the xxx non géré`... C'est la liste
-de ce qui reste à reprendre. Sur nos 49 films, 44 se lancent sans aucun message ; les
-autres appellent des vidéos (QuickTime, Flash) ou des adresses Internet disparues.
+de ce qui reste à reprendre. Sur nos 59 films, 51 se lancent sans aucun message ; les
+autres appellent des vidéos (QuickTime, Flash), des fichiers externes absents ou des adresses
+Internet disparues.
 
 **Comparer** ensuite avec le vrai lecteur, comme pour un portage écrit à la main
 (sections 3 et 5) : un film qui se lance sans message peut encore différer de l'original

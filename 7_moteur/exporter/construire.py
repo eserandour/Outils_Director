@@ -213,7 +213,7 @@ def texte_xmed(m):
     styles = []
     for st in a['styles']:
         nom = st['nom_police'] if st['nom_police'] != '?' else (a['polices'][0] if a['polices'] else 'Arial')
-        styles.append(dict(font=nom, size=int(round(st['taille'])) or 12, color=list(st['couleur']),
+        styles.append(dict(font=nom, size=abs(int(round(st['taille']))) or 12, color=list(st['couleur']),
                            **({'spacing': int(round(st['espacement']))} if st['espacement'] else {}),
                            **({'bold': 1} if st['gras'] else {}), **({'italic': 1} if st['italique'] else {})))
         POLICES.add((famille_de(nom), ('gras' if st['gras'] else '') + ('italique' if st['italique'] else '') or 'normal'))

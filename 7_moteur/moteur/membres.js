@@ -99,6 +99,7 @@
         case 'rect': return new LRect(0, 0, this.width, this.height);
         case 'regpoint': return new LPoint(this.regX, this.regY);
         case 'state': return 3;                 // tout est chargé
+        case 'mediaready': return 1;
         case 'filename': return '';
       }
       warn(`propriété d'acteur inconnue ${p} (${this.type})`);
@@ -504,8 +505,9 @@
         case 'text': return this.text;
         case 'color': case 'forecolor': return new LColor(...r0.color);
         case 'bgcolor': case 'backgroundcolor': case 'backcolor': return new LColor(...this.bgColor);
-        case 'font': return r0.font;
-        case 'fontsize': return r0.size;
+        case 'font': case 'textfont': return r0.font;
+        case 'fontsize': case 'textsize': return r0.size;
+        case 'textstyle': return r0.bold && r0.italic ? 'bold,italic' : r0.bold ? 'bold' : r0.italic ? 'italic' : 'plain';
         case 'fontstyle': return new LList([S('plain')]);
         case 'alignment': return S(this.align);
         case 'length': return this.text.length;
@@ -520,8 +522,12 @@
         case 'text': this.setText(v); return;
         case 'color': case 'forecolor': this.allStyle({ color: toRGB(v) }); return;
         case 'bgcolor': case 'backgroundcolor': case 'backcolor': this.bgColor = toRGB(v); this.changed(); return;
-        case 'font': this.allStyle({ font: LOOP.str(v) }); return;
-        case 'fontsize': this.allStyle({ size: Math.max(1, intOf(v)) }); return;
+        case 'font': case 'textfont': this.allStyle({ font: LOOP.str(v) }); return;
+        case 'fontsize': case 'textsize': this.allStyle({ size: Math.max(1, intOf(v)) }); return;
+        case 'textstyle': {                   // « bold », « italic », « bold,italic », « plain »
+          const t = (v instanceof LList ? v.items.map(x => LOOP.str(x)).join(',') : LOOP.str(v)).toLowerCase();
+          this.allStyle({ bold: t.includes('bold'), italic: t.includes('italic') }); return;
+        }
         case 'alignment': this.align = (v && v.key) || LOOP.str(v).toLowerCase(); this.palign = null; this.changed(); return;
         case 'centerregpoint': this.center = LOOP.truth(v); return;
         case 'regpoint': if (v instanceof LPoint) { this.center = false; this.rX = intOf(v.x); this.rY = intOf(v.y); } return;
