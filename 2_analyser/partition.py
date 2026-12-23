@@ -158,7 +158,9 @@ def main():
     nb_pistes = int(sys.argv[2]) if len(sys.argv) > 2 else 150
     f = glob.glob(os.path.join(X, '*_VWSC.bin'))
     if not f:
-        sys.exit('Pas de partition (VWSC) dans ' + X)
+        # une distribution externe (.cst, .cxt) n'a pas de partition : ce n'est pas une erreur
+        print('Pas de partition (VWSC) : ce fichier est sans doute une distribution externe (.cst, .cxt).')
+        return
     sortie, images, resume = decoder(open(f[0], 'rb').read(), nb_pistes)
     json.dump([im.hex() for im in images], open(os.path.join(os.path.dirname(X.rstrip('/')) or '.', 'frames.json'), 'w'))
     print('\n'.join(sortie))

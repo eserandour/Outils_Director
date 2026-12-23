@@ -16,6 +16,9 @@
   dessinée, lissée, en couleurs, dans `images/`.
 - Fichiers de travail **`.dir`** non compressés, éprouvés sur « Orion » (Director 8.5) :
   `lingo.txt` y montre le **texte d'origine** des scripts, commentaires compris.
+- Fichiers **`.dxr`** (protégés) et distributions externes **`.cxt`**, éprouvés sur les 27
+  fichiers de « La colonie » ; les polices intégrées (membres « police », format PFR) sont
+  signalées dans `membres.txt`.
 - Sons **non compressés** de Director 8.5 et + (morceaux sndH / sndS) → WAV.
 - `membres.txt` décrit aussi les **formes** (rectangle, ovale, ligne, couleurs, trait) et
   les **boutons**.

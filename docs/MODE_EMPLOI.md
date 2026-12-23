@@ -439,7 +439,8 @@ est lu »). En résumé :
   être essayés : la partition de Director 5 suit la même règle que celle de Director 6,
   mais les fiches des membres de Director 4 ont une autre disposition.
 - `dcr_extraire.py` est éprouvé sur les `.dcr` (fichiers « afterburned ») et sur un `.dir`
-  non compressé de Director 8.5 (« Orion »). Les `.dxr` et `.cst` n'ont pas été essayés.
+  non compressé de Director 8.5 (« Orion »), sur des `.dxr` (fichiers protégés) et une
+  distribution externe `.cxt` (« La colonie »). Les `.cst` n'ont pas été essayés.
 - `images_extraire.py` : les images en 2 et 4 bits, les palettes propres au film et la
   palette « niveaux de gris » suivent le format connu, sans avoir été vues dans un vrai
   film. Les autres palettes intégrées (Windows, arc-en-ciel, pastels…) ne sont pas

@@ -41,8 +41,13 @@ def main():
             ligne = '%4d  %-22s « %s »  [%s]' % (m, TYPES.get(t, 'type %d' % t), nom,
                                                 ', '.join(sorted(k.strip() for k in morceaux)))
             details = []
-            if 'XMED' in morceaux:
-                x = analyser_xmed(lire(X, morceaux['XMED'], 'XMED'))
+            xmed = lire(X, morceaux['XMED'], 'XMED') if 'XMED' in morceaux else None
+            if xmed and xmed[:4] == b'PFR1':
+                # un membre « police » : la police elle-même, intégrée au film pour qu'il s'affiche
+                # pareil partout (format PFR, « TrueDoc » de Bitstream) ; son nom est celui du membre
+                details.append('police intégrée au film (format PFR / TrueDoc) : les textes qui citent « %s » l\'utilisent' % nom)
+            elif 'XMED' in morceaux:
+                x = analyser_xmed(xmed)
                 ligne += '  polices %s' % x['polices']
                 details.append('texte : ' + repr(x['texte']))
                 if x['runs']:
