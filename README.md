@@ -4,6 +4,8 @@
 
 Version 1.1 — 23 décembre 2026 · [historique des versions](CHANGELOG.md)
 
+> **Vous êtes une IA à qui l'on confie un portage ?** Lisez d'abord [AGENTS.md](AGENTS.md) : la procédure, ce qu'il faut vérifier, et quand le travail est terminé.
+
 Le lecteur Shockwave a été abandonné par Adobe en 2019, et aucun navigateur actuel ne sait plus l'utiliser. Des œuvres de poésie numérique et d'art en ligne des années 1995 à 2010 sont ainsi devenues illisibles. Ces outils ont servi à les **reprogrammer en JavaScript**, le plus fidèlement possible, pour le site [reboot](https://www.entropie.org/reboot/). Les premières œuvres portées sont de Philippe Castellin (DOC(K)S / Akenaton), d'Alexandre Gherban et de Tibor Papp.
 
 La méthode tient en cinq étapes :
@@ -153,6 +155,6 @@ score frame by frame, and the bitmaps, JPEGs, pre-rendered rich texts and sounds
 tools run the original Shockwave plugin under Wine to capture and time it, measure fonts
 and colours on screenshots, and compare the port with the original.
 
-Tested on 60 files from Director 6 to 11.5. A JavaScript engine (7_moteur) builds an automatic draft of a movie in the browser, with its Lingo scripts translated automatically. It is not a faithful port: it is a starting point, to be compared with the original player and corrected work by work. Documentation and code comments are in
+Tested on 60 files from Director 6 to 11.5. A JavaScript engine (7_moteur) builds an automatic draft of a movie in the browser, with its Lingo scripts translated automatically. It is not a faithful port: it is a starting point, to be compared with the original player and corrected work by work. AI agents asked to port a work should start with AGENTS.md (in French). Documentation and code comments are in
 French. Issues and contributions are welcome, in English or French.
 

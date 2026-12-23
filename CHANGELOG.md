@@ -24,6 +24,12 @@
 - `membres.txt` décrit aussi les **formes** (rectangle, ovale, ligne, couleurs, trait) et
   les **boutons**.
 
+**Porter avec une IA**
+
+- Nouveau `AGENTS.md` : la procédure de portage pour une IA (ou une personne) qui reçoit une
+  œuvre, ce dépôt et une page modèle : étapes, vérifications, définition de « terminé »,
+  livraison avec `LISEZMOI_PORTAGE.md`, pièges connus. `CLAUDE.md` y renvoie.
+
 **Le moteur (7_moteur)**
 
 - `7_moteur/exporter/construire.py` tire d'un film une **ébauche** de page web : partition,
