@@ -28,7 +28,12 @@
 
 - Nouveau `AGENTS.md` : la procédure de portage pour une IA (ou une personne) qui reçoit une
   œuvre, ce dépôt et une page modèle : étapes, vérifications, définition de « terminé »,
-  livraison avec `LISEZMOI_PORTAGE.md`, pièges connus. `CLAUDE.md` y renvoie.
+  livraison avec `LISEZMOI_PORTAGE.md`, pièges connus. `CLAUDE.md` y renvoie. Éprouvé sur
+  « Sans_Titre » par une IA sans autre consigne ; complété ensuite : feuille de style du site,
+  plusieurs navigateurs, polices libres avec licence, liens morts.
+- `capturer_page.py` : options `--navigateur firefox|webkit` (WebKit, le moteur de Safari) et
+  `--racine` (essayer la page dans une copie du site) ; les erreurs de la console sont
+  signalées aussi.
 
 **Le moteur (7_moteur)**
 

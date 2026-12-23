@@ -84,7 +84,7 @@ Chaque programme commence par une longue explication du format qu'il lit. Lancé
 - **Analyse et mesure** : Python 3, `numpy`, `pillow`, et les polices Liberation (`fonts-liberation`). Ces outils fonctionnent sous Linux, macOS et Windows.
 - **Lecteur d'origine** (dossier 3) : Linux avec Wine (32 bits), Xvfb, xdotool, ImageMagick et mingw. Le script `3_lecteur_shockwave/installer.sh` installe tout.
   - **L'installeur Shockwave (Adobe, version 11.5 ou 12 « Full ») n'est pas fourni** : c'est un logiciel propriétaire, à vous procurer.
-- **Vérification** (dossier 5) : `playwright`, et Chromium ou Chrome.
+- **Vérification** (dossier 5) : `playwright`, et Chromium ou Chrome ; pour les autres navigateurs, `playwright install firefox webkit`.
 - **Moteur** (dossier 7) : `fonttools`, `ffmpeg`, et les polices libres Liberation et DejaVu (`fonts-liberation`, `fonts-dejavu`).
 
 Sécurité : un `.dcr` téléchargé est une donnée étrangère. Mettez-le seul dans un dossier vide, et lancez Python avec `-I`, comme dans les exemples.

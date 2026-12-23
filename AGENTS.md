@@ -38,6 +38,9 @@ Vous devez avoir :
   du moteur disent ce qui manque ;
 - **le modèle de page** : une page du site où l'œuvre sera publiée. Le portage reprend son
   gabarit (en-tête, styles, crédits, pied de page) ;
+- **la feuille de style et les scripts du site** que la page modèle appelle (par exemple
+  `css/style.css`, le script du plein écran), avec leurs chemins : sans eux, on ne peut pas
+  essayer la page telle qu'elle sera en ligne ;
 - **les crédits** : auteur, titre, année, publication d'origine, droits (accord des ayants
   droit, ou démarche suivie).
 
@@ -164,6 +167,22 @@ des classes de mise en page qui dépendent de la largeur, choisissez celle qui c
 Crédits : auteur, titre, date et lien de la publication d'origine, qui a reprogrammé l'œuvre ;
 note sur les droits. Titres et dates : ceux de la publication d'origine.
 
+**Essayer la page dans le site.** Reconstituez une copie minimale du site, avec la feuille de
+style et les scripts fournis, aux mêmes chemins relatifs que la page modèle, et placez-y le
+portage. `capturer_page.py --racine` sert cette copie et signale les fichiers introuvables
+(erreurs 404 dans la console). Sans la feuille de style, dites que la page n'a pas été essayée
+dans le site.
+
+**Les polices fournies.** Une police jointe au portage doit être **libre** (licence OFL, GUST,
+Apache…) : mettez son fichier de licence à côté d'elle, dans l'archive. Jamais une police
+commerciale ou propre à un système (Apple Chancery, Geneva, Arial…) : celles-là s'appellent par
+leur nom dans le CSS ou le canevas, avec une police libre voisine en remplacement.
+
+**Les liens de l'œuvre.** Un lien qui ne répond plus se **garde tel quel** : il fait partie de
+l'œuvre. Signalez-le dans `LISEZMOI_PORTAGE.md` et à la personne, avec, si elle existe, l'adresse
+d'une copie archivée (Wayback Machine, `web.archive.org`) proche de la date de l'œuvre ; c'est à
+elle de choisir. Rendez l'adresse facile à changer (une seule ligne).
+
 ### 6. Comparer, puis corriger
 
 ```bash
@@ -173,7 +192,12 @@ python3 4_mesurer/superposer.py  /tmp/orig_3.png  /tmp/port_3.png  diff.png
 
 `autonome.html` (fourni dans `6_modele_portage/`) montre l'œuvre seule, sans le gabarit,
 pour que les captures soient à la taille de la scène ; gardez-le dans le portage. Mêmes
-instants, mêmes gestes que pour l'original. `superposer.py` montre l'original en rouge
+instants, mêmes gestes que pour l'original.
+
+**Plusieurs navigateurs.** Comparez dans Chromium, puis essayez au moins une fois dans Firefox et
+WebKit (le moteur de Safari) : `--navigateur firefox` ou `--navigateur webkit`. Si un navigateur
+n'est pas installable dans votre environnement, dites-le. WebKit n'est pas Safari : le rendu
+dans le vrai Safari reste à regarder sur un Mac ou un iPhone. `superposer.py` montre l'original en rouge
 et le portage en vert : ce qui coïncide devient jaune. Corrigez, recapturez, recommencez.
 
 À vérifier à chaque fois :
@@ -185,7 +209,9 @@ et le portage en vert : ce qui coïncide devient jaune. Corrigez, recapturez, re
 - **le rythme** : durées des fondus, des attentes, des boucles ;
 - **les sons** : départ, superposition, fin ;
 - **les réactions** à la souris et au clavier ;
-- **la console du navigateur** : aucune erreur.
+- **la console du navigateur** : aucune erreur, dans chaque navigateur essayé ;
+- **les polices jointes** : libres, avec leur licence ;
+- **les liens** : ouverts au moins une fois ; un lien mort est signalé.
 
 ### 7. Livrer
 
@@ -197,7 +223,10 @@ polices libres s'il en faut), prêt à être déposé tel quel, avec un fichier
 - **ce qui a été comparé à l'original, et comment** (instants capturés, mesures) ;
 - **les écarts connus** et ce qui n'a pas pu être vérifié ;
 - les choix faits faute de mieux (une police de remplacement, un fichier manquant) ;
-- les fichiers externes absents, s'il y en a.
+- les fichiers externes absents, s'il y en a ;
+- les navigateurs essayés, et si la page a été essayée dans le site (feuille de style) ;
+- les liens morts, avec la copie archivée si vous l'avez trouvée ;
+- les polices jointes et leur licence.
 
 ---
 

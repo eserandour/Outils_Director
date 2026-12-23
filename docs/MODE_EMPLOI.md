@@ -445,6 +445,10 @@ adaptez-la à votre site. Quelques règles utiles :
 
 ## 5. Comparer, puis corriger
 
+> `capturer_page.py` sait aussi piloter Firefox et WebKit (le moteur de Safari) :
+> `--navigateur firefox` ou `--navigateur webkit` ; et essayer la page dans une copie du site :
+> `--racine dossier_du_site` (voir l'en-tête du programme).
+
 ```
 python3 5_verifier_portage/capturer_page.py  mon_portage/autonome.html  800 600  po /tmp/s.json
 python3 4_mesurer/superposer.py  /tmp/se_5.png  /tmp/po_5.png  /tmp/comparaison.png --zone 140,190,640,390 --zoom 2
