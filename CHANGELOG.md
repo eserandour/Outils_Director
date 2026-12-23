@@ -36,13 +36,28 @@
   comportement qui citent un acteur (`member 27 of castLib 1`), `findPos` sur une liste simple,
   `textFont` / `textSize` / `textStyle`, `getStreamStatus`, `gotoNetMovie`, les deux écritures
   de `timeout().new(...)`, photos de plus de 65 536 couleurs.
-- Essayé sur 59 films : 51 démarrent sans message d'erreur (rendu non comparé à l'original).
+- **Traduction du Lingo corrigée** : 107 handlers de 13 films étaient traduits vides (le moteur
+  ne les exécutait pas, sans le dire) : index des littéraux et des variables multipliés par 8
+  dans les films anciens, `case` à plusieurs valeurs suivis d'un `otherwise`, `return` dans un
+  `case`, boucles `repeat with` comptées en `pushInt16`. Les 2 193 handlers sont maintenant
+  traduits, et un handler non traduit se signale dans la console (`handler non traduit`).
+- La traduction est **vérifiée** contre `lingo_decompiler.py` : `tests/verifier_lingo.py`
+  compare les deux reconstitutions handler par handler (aucune différence sur nos 60 fichiers).
+- Nouveau `2_analyser/lingo_vers_js.py` : les scripts traduits en JavaScript, utilisables
+  dans un portage à la main ; `analyser_tout.py` écrit aussi `lingo.js`.
+- `member.image` d'un texte ; images sans pixels (0 × 0) gardées comme images.
+- Essayé sur 59 films : 50 démarrent sans message d'erreur (rendu non comparé à l'original).
+  Plusieurs films font maintenant ce que leurs scripts demandent : FIAT ! attend le clic
+  au lieu de dérouler la partition.
 
 **Lingo lisible**
 
 - Nouveau `lingo_decompiler.py` : les scripts reconstitués (`if`, `repeat`, `case`…),
   avec les noms d'origine. `lingo.txt` en est maintenant le résultat ; le désassemblage
   passe dans `lingo_brut.txt`.
+- Noms corrigés : `the floatPrecision` (et les autres propriétés du film, décalées d'un
+  rang), `the number of castLibs`, `the number of xtras`, `the number of castMembers of
+  castLib n`, `the last word in ...`.
 
 **Corrections**
 

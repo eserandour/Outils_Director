@@ -1613,7 +1613,7 @@
       // sans objet dans une page web : ignorés sans message
       case 'centerstage': case 'colordepth': case 'idleloadmode': case 'idleloadperiod': case 'idlehandlerperiod':
       case 'idleloadtag': case 'updatemovieenabled': case 'traceload': case 'tracescript': case 'fixstagesize':
-      case 'switchcolordepth': case 'emulatemultibuttonmouse': case 'cursor':
+      case 'switchcolordepth': case 'emulatemultibuttonmouse': case 'cursor': case 'palettemapping':
         return;
     }
     warn('the ' + name + ' = … non géré');
@@ -1796,6 +1796,8 @@
   let guardN = 0, guardT0 = 0;
   const LAPI = {
     VOID, F, S,
+    // handler que l'exporteur n'a pas su traduire : signalé à chaque fois qu'on l'appelle
+    untranslated: (h, why) => warn('handler non traduit : ' + h + ' (' + why + ') — voir lingo/*.ls'),
     arg: (a, k) => (k < a.length ? a[k] : VOID),
     add: (a, b) => arith(a, b, '+'), sub: (a, b) => arith(a, b, '-'), mul: (a, b) => arith(a, b, '*'),
     div: (a, b) => arith(a, b, '/'), mod: (a, b) => arith(a, b, 'mod'),

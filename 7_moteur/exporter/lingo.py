@@ -1,4 +1,4 @@
-"""Lecture du bytecode Lingo (LctX / Lnam / Lscr), Director 8.5."""
+"""Lecture du bytecode Lingo (LctX / Lnam / Lscr), Director 6 à 11.5."""
 import struct
 from rifx import dec
 
@@ -113,6 +113,31 @@ class Script:
         self.props = [nm(x) for x in self.props]
         self.globals = [nm(x) for x in self.globals]
 
+    # Les index des littéraux, paramètres et variables locales sont des numéros (Director 8.5 et
+    # après) ou des décalages de 8 octets (versions plus anciennes) : « mult » vaut 1 ou 8.
+    INDEXES = {'pushcons': 'literals', 'getparam': 'args', 'setparam': 'args',
+               'getlocal': 'locals', 'setlocal': 'locals'}
+
+    def coherent_mult(self, mult):
+        for h in self.handlers:
+            for ins in h.code:
+                t = self.INDEXES.get(ins.name)
+                if t is None:
+                    continue
+                n = len(self.literals) if t == 'literals' else len(getattr(h, t))
+                if ins.arg % mult or not 0 <= ins.arg // mult < n:
+                    return False
+        return True
+
+    def apply_mult(self, mult):
+        self.mult = mult
+        if mult == 1:
+            return
+        for h in self.handlers:
+            for ins in h.code:
+                if ins.name in self.INDEXES:
+                    ins.arg //= mult
+
     def _ids(self, n, o):
         return list(struct.unpack('>%dH' % n, self.d[o:o + 2 * n])) if n else []
 
@@ -173,5 +198,14 @@ def load_scripts(r):
                 scripts.append(Script(r.chunks[sec].data, names))
             else:
                 scripts.append(None)
+        # même multiplicateur pour tout le contexte : le premier qui rend tous les index valides
+        vals = [s for s in scripts if s]
+        mult = next((m for m in (1, 8) if all(s.coherent_mult(m) for s in vals)), None)
+        if mult is None:                          # aucun parfait : le moins mauvais, script par script
+            for s in vals:
+                s.apply_mult(next((m for m in (1, 8) if s.coherent_mult(m)), 1))
+        else:
+            for s in vals:
+                s.apply_mult(mult)
         allscripts.append((names, scripts))
     return allscripts

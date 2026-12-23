@@ -1,4 +1,7 @@
-"""Décompilateur Lingo (Director 8.5) : bytecode -> AST -> Lingo / JavaScript."""
+"""Décompilateur Lingo (Director 6 à 11.5) : bytecode -> arbre -> Lingo / JavaScript.
+
+Vérifié contre 2_analyser/lingo_decompiler.py, qui reconstitue les mêmes scripts par un autre
+chemin : tests/verifier_lingo.py compare les deux, handler par handler, sur tout un corpus."""
 import json
 import math
 
@@ -70,11 +73,21 @@ def lit_lingo(v):
             s = '%.10f' % x
         return s
     if t == 'str':
+        # "..." ; les guillemets et les retours à la ligne deviennent QUOTE et RETURN
         if x == '':
             return 'EMPTY'
-        if x == '\r':
-            return 'RETURN'
-        return '"' + x.replace('"', '" & QUOTE & "') + '"'
+        morceaux, cur = [], ''
+        for c in x:
+            if c in '"\r':
+                if cur:
+                    morceaux.append('"%s"' % cur)
+                morceaux.append('QUOTE' if c == '"' else 'RETURN')
+                cur = ''
+            else:
+                cur += c
+        if cur:
+            morceaux.append('"%s"' % cur)
+        return ' & '.join(morceaux)
     return repr(x)
 
 
@@ -463,6 +476,11 @@ class HandlerDecomp:
             return N('var', 'prop', self.names[ins.arg])
         return None
 
+    def is_one_step(self, x, y, v):
+        """« i + 1 » ou « 1 + i » : un entier 1 (pushint8, 16 ou 32) et la variable de la boucle"""
+        un = lambda ins: ins.name in ('pushint8', 'pushint16', 'pushint32') and ins.arg == 1
+        return (un(x) and self.same_var(y, v)) or (un(y) and self.same_var(x, v))
+
     def same_var(self, a, b):
         va, vb = self.var_of(a), self.var_of(b)
         return va is not None and vb is not None and va.a[0] == vb.a[0] and va.a[1] == vb.a[1]
@@ -493,7 +511,7 @@ class HandlerDecomp:
             elif ji is not None and ji >= 2 and C[ji - 1].name in ('lteq', 'gteq') and self.var_of(C[start]) \
                     and start > 0 and self.var_of(C[start - 1]) and self.same_var(C[start - 1], C[start]) \
                     and ei >= 4 and C[ei - 1].name.startswith('set') and self.same_var(C[ei - 1], C[start]) \
-                    and C[ei - 2].name in ('add', 'sub') and C[ei - 4].name == 'pushint8' and C[ei - 4].arg == 1:
+                    and C[ei - 2].name in ('add', 'sub') and self.is_one_step(C[ei - 4], C[ei - 3], C[start]):
                 info['type'] = 'with'
                 info['down'] = C[ji - 1].name == 'gteq'
                 info['next'] = ei - 4
@@ -687,8 +705,9 @@ class HandlerDecomp:
                     k = end_target
                 break
             if end_target is not None and k < end_target:
-                # otherwise : 'pop 1' puis corps
-                return None
+                # otherwise : le corps suit directement la dernière clause, le « pop 1 » vient après
+                other = self.block(k, end_target, [])
+                k = end_target
             break
         if end_target is not None and k < end_target:
             k = end_target
@@ -728,9 +747,9 @@ class HandlerDecomp:
         if vt == 3:
             return N('var', 'prop', self.e_name(idn))
         if vt == 4:
-            return N('var', 'param', self.h.args[idn.a[0][1]])
+            return N('var', 'param', self.h.args[idn.a[0][1] // getattr(self.sc, 'mult', 1)])
         if vt == 5:
-            return N('var', 'local', self.h.locals[idn.a[0][1]])
+            return N('var', 'local', self.h.locals[idn.a[0][1] // getattr(self.sc, 'mult', 1)])
         if vt == 6:
             return N('field', idn)
         raise DecompError('readvar %d' % vt)
@@ -824,6 +843,8 @@ class HandlerDecomp:
             st.append(st[-1 - a])
         elif n == 'pop':
             for _ in range(a):
+                if not st:              # « pop 1 » avant un return dans un case : le sujet est hors du bloc
+                    break
                 x = st.pop()
                 if x.k in ('call', 'mcall'):
                     out.append(N('expr', x))
@@ -942,6 +963,8 @@ def decompile_script(sc, title=''):
                 decl.append(f"{jsname(l)} = L.VOID")
         if decl:
             js.append('  let ' + ', '.join(decl) + ';')
+        if err:
+            js.append(f"  L.untranslated({jsstr(h.name)}, {jsstr(err)});")
         js += jp.stmts(body, 1)
         js.append('}')
         hjs.append(('\n'.join(js), err))

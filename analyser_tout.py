@@ -11,6 +11,7 @@ Crée dans dossier_resultat :
     membres.txt      l'inventaire de la distribution, avec les textes (membres.py)
     lingo.txt        les scripts Lingo reconstitués, lisibles (lingo_decompiler.py)
     lingo_brut.txt   les mêmes, instruction par instruction (lingo_desassembler.py)
+    lingo.js         les mêmes, traduits en JavaScript, comme dans le moteur (lingo_vers_js.py)
     partition.txt    la partition image par image, et les boucles (partition.py) + frames.json
     images/          les images en PNG ou JPEG, les textes enrichis dessinés (images_extraire.py)
     sons/            les sons en MP3 / WAV (sons_extraire.py)
@@ -48,6 +49,7 @@ def main():
     etape('membres', [os.path.join(A, 'membres.py'), X], os.path.join(R, 'membres.txt'))
     etape('scripts Lingo', [os.path.join(A, 'lingo_decompiler.py'), X], os.path.join(R, 'lingo.txt'))
     etape('scripts Lingo (brut)', [os.path.join(A, 'lingo_desassembler.py'), X], os.path.join(R, 'lingo_brut.txt'))
+    etape('scripts en JavaScript', [os.path.join(A, 'lingo_vers_js.py'), X], os.path.join(R, 'lingo.js'))
     etape('partition', [os.path.join(A, 'partition.py'), X], os.path.join(R, 'partition.txt'))
     etape('images', [os.path.join(A, 'images_extraire.py'), X, os.path.join(R, 'images')], os.path.join(R, 'images.txt'))
     etape('sons', [os.path.join(A, 'sons_extraire.py'), X, os.path.join(R, 'sons')], os.path.join(R, 'sons.txt'))

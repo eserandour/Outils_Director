@@ -143,7 +143,10 @@ def image(m, acteurs):
     if edim and edim.data and edim.data[:2] == b'\xff\xd8':
         rgba, _ = decode_edim(edim.data, alfa, info)                 # photo JPEG
     elif bitd is None or not bitd.data:
-        return None
+        # image sans pixels (souvent 0 × 0) : une image vide, que les scripts remplissent
+        # (member("fant1").image = member("txt").image dans FIAT !)
+        w, h = max(0, w), max(0, h)
+        rgba = bytes(4 * w * h)
     elif info['bpp'] == 32:
         if info['pitch'] < w * 4:
             info['pitch'] = w * 4

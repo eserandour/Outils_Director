@@ -63,6 +63,7 @@ lisez les deux ensemble.
 
 La console du navigateur (F12) dit ce que le moteur n'a pas su faire, une fois par sujet :
 
+- `handler non traduit : xxx` — un handler que l'exporteur n'a pas su traduire (aucun sur nos films) ;
 - `gestionnaire inconnu : xxx` — une fonction du Lingo ou d'un Xtra que le moteur ne connaît pas ;
 - `the xxx non géré`, `propriété xxx sur ...` — une propriété non reprise ;
 - `boucle infinie interrompue` — un script qui tient la main plus de 10 secondes.
@@ -87,5 +88,6 @@ Autres limites connues :
 Comparez avec le vrai lecteur (dossiers 3 à 5) : mêmes captures, aux mêmes instants. Le moteur
 a été d'abord écrit pour « La colonie » d'Alexandre Gherban et « Carte du tendre » de Philippe
 Castellin, et réglé sur les vrais lecteurs (Wine, VirtualBox) ; il a ensuite été rendu générique et
-essayé sur 59 films (voir le README). « Essayé » veut dire : exporté et démarré sans erreur, pas
+essayé sur 59 films (voir le README). La traduction des scripts est vérifiée à part, handler
+par handler, contre la reconstitution en Lingo du dossier 2 (`tests/verifier_lingo.py`). « Essayé » veut dire : exporté et démarré sans erreur, pas
 comparé à l'original.

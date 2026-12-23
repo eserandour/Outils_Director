@@ -65,13 +65,13 @@ Le pas-à-pas complet, avec des exemples réels, les pièges rencontrés et la f
 | dossier | rôle |
 |---|---|
 | [`1_extraire/`](1_extraire) | `dcr_extraire.py` : sort les ressources d'un `.dcr` / `.cct` (format « afterburned » compressé) ou d'un `.dir` / `.dxr` |
-| [`2_analyser/`](2_analyser) | `film_infos.py`, `membres.py`, `lingo_decompiler.py`, `lingo_desassembler.py`, `partition.py`, `images_extraire.py`, `sons_extraire.py`, `xmed_voir.py` (styles des textes) |
+| [`2_analyser/`](2_analyser) | `film_infos.py`, `membres.py`, `lingo_decompiler.py`, `lingo_desassembler.py`, `lingo_vers_js.py` (scripts traduits en JavaScript), `partition.py`, `images_extraire.py`, `sons_extraire.py`, `xmed_voir.py` (styles des textes) |
 | [`3_lecteur_shockwave/`](3_lecteur_shockwave) | `hote.c` : un mini-navigateur NPAPI qui fait tourner le plugin Shockwave sous Wine ; `pilote.py` : captures et souris à des instants précis ; scripts d'installation |
 | [`4_mesurer/`](4_mesurer) | `mesurer.py` (positions et couleurs), `ajuster_police.py` (taille et espacement d'un texte), `chronometrer.py` (rythme réel), `superposer.py` (original en rouge, portage en vert) |
 | [`5_verifier_portage/`](5_verifier_portage) | `capturer_page.py` : mêmes actions et captures sur le portage, dans Chrome (Playwright) |
 | [`6_modele_portage/`](6_modele_portage) | squelette commenté d'un portage : pages HTML et `oeuvre.js` (texte espacé, fondus en pixels, deux pistes son, événements à la manière de Director) |
 | [`7_moteur/`](7_moteur) | `exporter/construire.py` : tire du film une ébauche de page web (pas un portage à l'identique) ; `moteur/` : le moteur JavaScript (partition, acteurs, encres, sons, Lingo traduit) ; voir son [LISEZMOI](7_moteur/LISEZMOI.md) |
-| [`tests/`](tests) | `test_outils.py` (tests automatiques), `verifier_corpus.py` (bilan sur un dossier de films) |
+| [`tests/`](tests) | `test_outils.py` (tests automatiques), `verifier_corpus.py` (bilan sur un dossier de films), `verifier_lingo.py` (les deux reconstitutions du Lingo comparées handler par handler) |
 
 Chaque programme commence par une longue explication du format qu'il lit. Lancé sans argument, il l'affiche.
 
@@ -101,11 +101,11 @@ aucun laissé sans reconstitution, 305 images et textes dessinés, 374 sons, auc
 |---|---|---|
 | **Fichiers** | `.dcr` (afterburned), Director 6 à 11.5 ; `.dir`, `.dxr` (protégé) et `.cxt` (distribution externe) de Director 8.5 | `.cst` |
 | **Partition** | Director 6 à 11.5, boucles (film loops) | Director 5 |
-| **Scripts Lingo** | Director 6 à 11.5 ; dans un `.dir`, le texte d'origine avec ses commentaires | — |
+| **Scripts Lingo** | Director 6 à 11.5 ; dans un `.dir`, le texte d'origine avec ses commentaires ; traduction en JavaScript : les 2 193 handlers traduits, et leur structure identique à celle de la reconstitution en Lingo | — |
 | **Textes** | champs, textes (XMED : police, taille, gras, italique, couleur, espacement, alignement), textes enrichis de Director 6 et leur image | souligné |
 | **Images** | 1, 8, 16 et 32 bits, JPEG avec ou sans transparence | 2 et 4 bits, palettes propres au film, palette « gris » |
 | **Sons** | MP3 (Shockwave Audio), sons non compressés de Director 8.5 et + (→ WAV) | ressources son Mac (→ WAV) |
-| **Ébauche dans le navigateur** (7_moteur) | 59 films exportés ; 51 démarrent sans message d'erreur (les autres utilisent des vidéos, des fichiers externes ou des adresses Internet disparues) ; rendu **non comparé** à l'original | — |
+| **Ébauche dans le navigateur** (7_moteur) | 59 films exportés ; 50 démarrent sans message d'erreur (les autres utilisent des vidéos, des fichiers externes, des adresses Internet disparues ou des acteurs absents du fichier) ; rendu **non comparé** à l'original | — |
 | **Autres membres** | formes (rectangle, ovale, ligne), boutons, transitions, polices intégrées (signalées) | — |
 
 Non gérés : les films de Director 4 et antérieurs, les palettes intégrées autres que Mac
@@ -122,6 +122,7 @@ message d'erreur — mais pas le film lui-même s'il n'est pas à vous. Voir
 ```bash
 python3 -I tests/test_outils.py                            # décodeurs, sur données fabriquées
 python3 -I tests/verifier_corpus.py  mes_films/  bilan/    # bilan sur un dossier de films
+python3 -I tests/verifier_lingo.py   bilan/                # Lingo reconstitué contre Lingo traduit
 ```
 
 ---

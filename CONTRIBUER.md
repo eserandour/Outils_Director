@@ -35,7 +35,8 @@ Les *issues* peuvent être écrites en français ou en anglais.
 - **Ajoutez un test** dans `tests/test_outils.py` : fabriquez, octet par octet, un petit
   morceau qui montre le cas, plutôt que d'extraire un morceau d'une œuvre.
 - **Relancez** `python3 -I tests/test_outils.py` et, si vous avez des films,
-  `tests/verifier_corpus.py` avant et après votre modification : les bilans ne doivent
+  `tests/verifier_corpus.py` avant et après votre modification (puis
+  `tests/verifier_lingo.py` sur le bilan, si vous touchez au Lingo) : les bilans ne doivent
   pas reculer.
 - Pas de dépendance nouvelle sans nécessité : Python 3, numpy et Pillow suffisent à
   l'analyse.

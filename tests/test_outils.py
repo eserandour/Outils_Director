@@ -23,6 +23,9 @@ from images_extraire import packbits, decoder, texte_dessine, PALETTE_MAC16   # 
 from lingo_decompiler import decompiler_handler, E                              # noqa: E402
 import partition                                                                 # noqa: E402
 from commun import LecteurPaige                                                  # noqa: E402
+sys.path.insert(0, os.path.join(ICI, '..', '7_moteur', 'exporter'))
+from lingo import Script, Handler, Instr, OP1, OPN                               # noqa: E402
+from decomp import HandlerDecomp, LingoPrinter, JSPrinter                        # noqa: E402
 
 
 def spec_image(w, h, bpp, pitch):
@@ -139,6 +142,47 @@ class Lingo(unittest.TestCase):
             '  if x > 3 then', '    y = 1', '  end if',
             '  repeat while y < 10', '    y = y + 1', '  end repeat',
             'end'])
+
+
+class TraductionJS(unittest.TestCase):
+    """La traduction du moteur (7_moteur/exporter/decomp.py), sur du code fabriqué."""
+    GET_LOCAL, SET_LOCAL, PUSH_INT, EQ, NT_EQ, JMP, JMP_IF_Z, PEEK, POP, RET = \
+        0x4c, 0x52, 0x41, 0x0f, 0x0e, 0x53, 0x55, 0x64, 0x65, 0x01
+
+    def script(self, prog, locaux):
+        code = assembler(prog)
+        fin = [p for p, _, _ in code[1:]] + [code[-1][0] + 1]
+        h = Handler()
+        h.name, h.args, h.locals, h.globals = 'exitFrame', [], locaux, []
+        h.code = [Instr(p, op, OP1.get(op) or OPN.get(op), a, f - p) for (p, op, a), f in zip(code, fin)]
+        sc = Script.__new__(Script)
+        sc.names, sc.literals, sc.handlers, sc.props, sc.globals = ['exitFrame'], [], [h], [], []
+        return sc, h
+
+    def test_case_a_plusieurs_valeurs_et_otherwise(self):
+        o = self
+        sc, h = self.script([
+            (o.GET_LOCAL, 0),
+            (o.PEEK, 0), (o.PUSH_INT, 1), (o.NT_EQ, None), (o.JMP_IF_Z, 'corps'),
+            (o.PEEK, 0), (o.PUSH_INT, 2), (o.EQ, None), (o.JMP_IF_Z, 'autre'),
+            'corps', (o.PUSH_INT, 1), (o.SET_LOCAL, 1), (o.JMP, 'fin'),
+            'autre', (o.PUSH_INT, 2), (o.SET_LOCAL, 1),
+            'fin', (o.POP, 1), (o.RET, None)], ['x', 'y'])
+        arbre = HandlerDecomp(sc, h).run()
+        self.assertEqual(LingoPrinter(sc).stmts(arbre, 1), [
+            '  case x of', '    1, 2:', '      y = 1', '    otherwise:', '      y = 2', '  end case'])
+        js = '\n'.join(JSPrinter(sc, h).stmts(arbre, 1))
+        self.assertIn('L.eqb(_c', js)
+        self.assertIn('} else {', js)
+
+    def test_index_multiplies_par_8(self):
+        # films anciens : les index des variables locales sont des décalages de 8 octets
+        o = self
+        sc, h = self.script([(o.PUSH_INT, 5), (o.SET_LOCAL, 8), (o.RET, None)], ['x', 'y'])
+        self.assertFalse(sc.coherent_mult(1))
+        self.assertTrue(sc.coherent_mult(8))
+        sc.apply_mult(8)
+        self.assertEqual(LingoPrinter(sc).stmts(HandlerDecomp(sc, h).run(), 1), ['  y = 5'])
 
 
 def partition_fabriquee(T, sprite):

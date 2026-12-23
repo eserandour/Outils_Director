@@ -25,6 +25,7 @@ Outils_Director/
 │   ├── film_infos.py         taille de la scène, couleur de fond, tempo, version
 │   ├── membres.py            inventaire de la distribution, avec les textes
 │   ├── lingo_decompiler.py   les scripts Lingo, reconstitués et lisibles
+│   ├── lingo_vers_js.py      les mêmes, traduits en JavaScript (comme dans le moteur)
 │   ├── lingo_desassembler.py les scripts Lingo, instruction par instruction
 │   ├── partition.py          la partition, image par image (et les boucles)
 │   ├── images_extraire.py    images -> PNG (et JPEG), textes enrichis dessinés -> PNG
@@ -54,7 +55,8 @@ Outils_Director/
 │   └── modele/jouer.html     la page produite
 └── tests/
     ├── test_outils.py        tests automatiques des décodeurs (données fabriquées)
-    └── verifier_corpus.py    bilan de l'analyse sur tout un dossier de films
+    ├── verifier_corpus.py    bilan de l'analyse sur tout un dossier de films
+    └── verifier_lingo.py     les deux reconstitutions du Lingo, comparées handler par handler
 ```
 
 ---
@@ -197,6 +199,35 @@ une commande (`extCall`) consomme ses arguments ; `set 6` consomme le n° de pro
 foreColor dans la famille 6, les sprites), la valeur et le n° du sprite. Les tables de
 propriétés connues sont en tête de `lingo_desassembler.py` et de `lingo_decompiler.py` :
 complétez-les quand vous en découvrez une nouvelle.
+
+### Les scripts en JavaScript : `lingo.js`
+
+`lingo_vers_js.py` traduit chaque handler en JavaScript, avec le Lingo en commentaire
+au-dessus. C'est la traduction même du moteur (section 6), utilisable aussi dans un
+portage écrit à la main :
+
+```
+"exitframe": function (ctx, args) {
+  let v_me = L.arg(args, 0);
+  if (L.truth(L.lt(L.the("timer"), 150))) {
+    L.call("go", [L.the("frame")], ctx);
+  }
+}
+```
+
+Le code appelle les fonctions du Lingo par l'objet `L` (`L.call` pour une commande,
+`L.gp` / `L.sp` pour lire / changer une propriété, `L.the`, `L.add`, `L.eq`...) ; les
+globales sont dans `G`, les propriétés du script dans `ctx.p`. Ces fonctions sont celles du
+moteur (`7_moteur/moteur/lingo.js` et `lecteur.js`) : dans un portage à la main, on les
+reprend, ou l'on remplace chaque appel par ce qui convient à l'œuvre.
+
+**La traduction est vérifiée.** Deux programmes reconstituent les scripts par des chemins
+différents : `lingo_decompiler.py` (le texte de `lingo.txt`) et le traducteur du moteur.
+`tests/verifier_lingo.py` les compare handler par handler ; sur nos 60 fichiers, les 2 193
+handlers ont la même structure (mêmes `if`, boucles, `case`, sorties de boucle) des deux
+côtés. Ce n'est pas une preuve que le JavaScript fait tout ce que faisait Director (les
+fonctions `L.*` du moteur peuvent différer), mais aucun script n'est plus perdu ni mal
+découpé en route.
 
 ### Lire `partition.txt`
 
@@ -449,15 +480,17 @@ puis ouvrir `http://localhost:8000/jouer.html` (`jouer.html?debug` affiche le n�
 Les distributions externes (`.cst`, `.cxt`) doivent être posées à côté du film.
 
 Le programme reprend la scène, la partition, tous les acteurs (images, textes avec leurs vraies
-polices, formes, sons) et **traduit les scripts Lingo en JavaScript**. Le moteur, dans
+polices, formes, sons) et **traduit les scripts Lingo en JavaScript** (la même traduction que
+`lingo.js`, vérifiée contre `lingo.txt` : voir section 1). Le moteur, dans
 `film_web/moteur/`, imite ce que fait Director : messages `prepareMovie`, `beginSprite`,
 `exitFrame`..., souris, clavier, encres, fondus, traînées, minuteries.
 
 **Lire la console du navigateur (F12).** Le moteur y signale, une fois chacune, les choses
-qu'il ne sait pas faire : `gestionnaire inconnu : xxx`, `the xxx non géré`... C'est la liste
-de ce qui reste à reprendre. Sur nos 59 films, 51 démarrent sans aucun message ; les
-autres appellent des vidéos (QuickTime, Flash), des fichiers externes absents ou des adresses
-Internet disparues.
+qu'il ne sait pas faire : `gestionnaire inconnu : xxx`, `the xxx non géré`, `handler non
+traduit : xxx` (aucun sur nos films)... C'est la liste
+de ce qui reste à reprendre. Sur nos 59 films, 50 démarrent sans aucun message ; les
+autres appellent des vidéos (QuickTime, Flash), des fichiers externes absents, des adresses
+Internet disparues ou des acteurs qui ne sont pas dans le fichier.
 
 **Comparer** ensuite avec le vrai lecteur, comme pour un portage écrit à la main
 (sections 3 et 5). C'est indispensable : un film qui démarre sans message diffère presque

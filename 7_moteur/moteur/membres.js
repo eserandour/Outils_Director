@@ -429,6 +429,13 @@
       if (this.maxSize() < (LOOP.TEXT_AA_MIN ?? 14)) return this.drawAliased(ctx, L, tint);
       this.drawGlyphs(ctx, L, tint);
     }
+    // member.image d'un texte : le texte dessiné sur son fond, à la taille de la boîte
+    image() {
+      const L = this.layout(), w = Math.max(1, Math.ceil(this.boxW)), h = Math.max(1, Math.ceil(L.h));
+      const cv = new LOOP.SoftCanvas(w, h), ctx = cv.getContext();
+      try { this.draw(ctx, 0, 1, null); } catch (e) { warn('image du texte ' + this.name + ' : ' + e.message); }
+      return new LOOP.LImage(w, h, 32, cv.data);
+    }
     maxSize() {
       let m = this.base ? this.base.size : 12;
       for (const s of this.cs) if (s.size > m) m = s.size;
@@ -514,6 +521,7 @@
         case 'boxtype': return S('adjust');
         case 'centerregpoint': return this.center ? 1 : 0;
         case 'editable': return 0;
+        case 'image': return this.image();
       }
       return super.getProp(p);
     }

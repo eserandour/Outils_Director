@@ -77,8 +77,9 @@ NOMS_SPRITE = dict(PROP_SPRITE); NOMS_SPRITE.update({38: 'scriptInstanceList', 3
 NOMS_MEMBRE = {1: 'name', 2: 'text', 3: 'textStyle', 4: 'textFont', 5: 'textHeight', 6: 'textAlign', 7: 'textSize', 8: 'picture',
                9: 'hilite', 10: 'number', 11: 'size', 12: 'loop', 13: 'duration', 14: 'controller', 15: 'directToStage',
                16: 'sound', 17: 'foreColor', 18: 'backColor', 19: 'type'}
-NOMS_FILM = {1: 'floatPrecision', 2: 'mouseDownScript', 3: 'mouseUpScript', 4: 'keyDownScript', 5: 'keyUpScript',
-             6: 'timeoutScript', 7: 'short time', 8: 'abbr time', 9: 'long time', 10: 'short date', 11: 'abbr date', 12: 'long date'}
+NOMS_FILM = {0: 'floatPrecision', 1: 'mouseDownScript', 2: 'mouseUpScript', 3: 'keyDownScript', 4: 'keyUpScript',
+             5: 'timeoutScript', 6: 'short time', 7: 'abbr time', 8: 'long time', 9: 'short date', 10: 'abbr date', 11: 'long date'}
+NOMS_ANIM2 = {1: 'perFrameHook', 3: 'number of menus', 4: 'number of castLibs', 5: 'number of xtras'}
 MORCEAUX = {1: 'chars', 2: 'words', 3: 'items', 4: 'lines'}
 
 
@@ -474,7 +475,10 @@ class Decompilateur:
         if famille == 0x07:
             return 'the %s' % NOMS_ANIM.get(k, '#%s' % ident)
         if famille == 0x08:
-            return 'the number of castMembers' if k == 2 else 'the #%s' % ident
+            if k == 2:                                    # le n° de la distribution est sur la pile
+                lib = pop()
+                return 'the number of castMembers' + ('' if lib.txt == '0' else ' of castLib %s' % lib)
+            return 'the %s' % NOMS_ANIM2.get(k, '#%s' % ident)
         if famille == 0x09:
             lib = pop(); m = pop()
             return 'the %s of member %s%s' % (NOMS_MEMBRE.get(k, '#%s' % ident), m, '' if lib.txt == '0' else ' of castLib %s' % lib)
@@ -483,7 +487,7 @@ class Decompilateur:
         if famille == 0x00:
             if k is not None and k <= 0x0b:
                 return 'the %s' % NOMS_FILM.get(k, '#%s' % ident)
-            s = pop(); return 'the number of words in %s' % s
+            s = pop(); return 'the last %s in %s' % ({1: 'char', 2: 'word', 3: 'item', 4: 'line'}.get(k - 0x0b, '?'), s)
         if famille == 0x01:
             s = pop(); return 'the number of %s in %s' % (MORCEAUX.get(k, '?'), s)
         return 'the ?%d/%s' % (famille, ident)
